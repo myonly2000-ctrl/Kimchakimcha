@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#15243b">
+<title>Travel Language Coach</title>
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#172338;--muted:#64748b;--line:#e4eaf2;--blue:#315ee8;--blue2:#eaf0ff;--green:#16845b;--amber:#fff4df}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif}
+header{background:linear-gradient(130deg,#14243d,#244a77);color:white;padding:22px 16px 28px}
+.top,.wrap{max-width:1050px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:18px}.pill{border:1px solid #ffffff55;border-radius:30px;padding:6px 11px;font-size:12px}
+h1{font-size:27px;margin:20px 0 6px}header p{margin:0;color:#dce7f5;font-size:14px}
+.wrap{padding:16px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:-3px}
+.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:15px;box-shadow:0 3px 12px #1a31500a}
+.stat b{font-size:23px;display:block}.stat span,.muted,.small{font-size:12px;color:var(--muted)}
+.layout{display:grid;grid-template-columns:220px 1fr;gap:14px;margin-top:14px}
+nav{display:grid;gap:7px}.navbtn,button,select{font:inherit}.navbtn{background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px;text-align:left;color:var(--ink);cursor:pointer}
+.navbtn.active{background:var(--blue2);border-color:#b9c9ff;color:#244bc8;font-weight:700}
+main{min-width:0}.view{display:none}.view.active{display:block}.panel{margin-bottom:13px}
+h2{font-size:19px;margin:0 0 12px}h3{font-size:15px;margin:0 0 10px}
+button,.select{border:0;border-radius:10px;padding:10px 13px;background:var(--blue);color:white;cursor:pointer;font-weight:650}
+button.secondary{background:#eef2f8;color:#26364d;border:1px solid var(--line)}
+button:disabled{opacity:.45;cursor:not-allowed}select{background:white;color:var(--ink);border:1px solid var(--line);padding:10px;border-radius:10px}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.tile{padding:13px;border:1px solid var(--line);border-radius:12px;background:#fbfcff}
+.tile b{display:block;margin-bottom:5px}.lesson{border:1px solid var(--line);padding:13px;border-radius:12px;margin:8px 0;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.lesson small{display:block;color:var(--muted);margin-top:4px}
+.chat{background:#f8faff;border:1px solid var(--line);border-radius:12px;padding:12px;min-height:210px;max-height:360px;overflow:auto}
+.msg{padding:10px 12px;border-radius:12px;margin:8px 0;max-width:90%;line-height:1.55;font-size:14px;white-space:pre-wrap}
+.msg.coach{background:white;border:1px solid var(--line)}.msg.user{background:#e8efff;margin-left:auto}
+.msg small{display:block;color:var(--muted);font-size:11px;margin-bottom:4px}
+textarea,input{font:inherit;border:1px solid var(--line);border-radius:10px;padding:11px;width:100%;background:white;color:var(--ink)}
+textarea{min-height:74px;resize:vertical}.compose{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:9px}
+.mic.listening{background:#c83e4d;animation:pulse 1s infinite}@keyframes pulse{50%{opacity:.65}}
+.notice{background:var(--amber);color:#76511b;padding:12px;border-radius:11px;font-size:13px;line-height:1.55}
+.good{color:var(--green)}.word{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.word:last-child{border:0}.word strong{display:block}.word small{color:var(--muted)}
+.option{display:block;width:100%;text-align:left;background:white;color:var(--ink);border:1px solid var(--line);margin:8px 0}
+.option.correct{border-color:#20a36c;background:#eaf8f1}.option.wrong{border-color:#d65a5a;background:#fff0f0}
+.progress{height:9px;background:#e9eef6;border-radius:10px;overflow:hidden}.progress span{display:block;height:100%;background:var(--blue);width:0}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
+@media(max-width:720px){.layout{grid-template-columns:1fr}.nav{grid-template-columns:repeat(3,1fr)}.navbtn{text-align:center;padding:9px 3px;font-size:12px}.stats{grid-template-columns:repeat(2,1fr)}h1{font-size:23px}.grid2{grid-template-columns:1fr}.lesson{align-items:flex-start}}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="brand">✈ Travel Language Coach</div><span class="pill">독립 실행형 · English / 日本語</span></div>
+<h1 id="heroTitle">여행에서 바로 쓰는 영어</h1><p id="heroSub">하루 30분, 초급부터 시작하는 실전 여행 회화</p></header>
+<div class="wrap">
+<section class="stats">
+<div class="stat"><b id="days">0</b><span>학습한 날짜</span></div><div class="stat"><b id="done">0</b><span>완료한 레슨</span></div>
+<div class="stat"><b id="streak">0</b><span>연속 학습일</span></div><div class="stat"><b id="score">-</b><span>최근 퀴즈 점수</span></div>
+</section>
+<div class="layout">
+<aside class="panel"><h3>학습 메뉴</h3><nav class="nav">
+<button class="navbtn active" data-view="home">🏠 대시보드</button><button class="navbtn" data-view="course">🗺️ 12주 커리큘럼</button>
+<button class="navbtn" data-view="talk">💬 회화 역할극</button><button class="navbtn" data-view="phrases">📚 필수 표현</button>
+<button class="navbtn" data-view="quiz">✍️ 단어 테스트</button><button class="navbtn" data-view="record">📈 학습 기록</button>
+</nav><hr style="border:0;border-top:1px solid var(--line);margin:15px 0">
+<label class="small" for="language">학습 언어</label><select id="language" style="width:100%;margin:6px 0 12px"><option value="en">영어 English</option><option value="ja">일본어 日本語</option></select>
+<label class="small" for="scenario">회화 상황</label><select id="scenario" style="width:100%;margin:6px 0 12px"></select>
+<div class="notice">학습 기록은 이 브라우저에 저장됩니다. 브라우저 데이터 삭제 또는 다른 기기에서는 기록이 유지되지 않을 수 있습니다.</div>
+</aside>
+<main>
+<section id="home" class="view active">
+<div class="panel"><h2>오늘의 학습</h2><div class="row between"><div><b>30분 여행 회화 루틴</b><div class="small">표현 익히기 → 역할극 → 복습 테스트</div></div><span class="pill" style="color:#315ee8;border-color:#cbd7ff">초급 · 여행</span></div>
+<div class="grid2" style="margin-top:13px"><div class="tile"><b>① 표현 학습 · 10분</b><span class="small">오늘의 핵심 문장 5개 듣고 따라 말하기</span></div><div class="tile"><b>② 상황 회화 · 15분</b><span class="small">공항·호텔·식당에서 대화 연습</span></div><div class="tile"><b>③ 복습 테스트 · 5분</b><span class="small">표현과 단어를 퀴즈로 확인</span></div><div class="tile"><b>④ 발음 듣기</b><span class="small">기기에서 지원하는 음성으로 문장 듣기</span></div></div>
+<div style="margin-top:15px"><div class="row between"><b>전체 학습 진도</b><span id="pct" class="small">0%</span></div><div class="progress"><span id="bar"></span></div></div>
+</div>
+<div class="panel"><h2>바로 시작하기</h2><div class="row"><button onclick="show('talk')">회화 연습 시작</button><button class="secondary" onclick="show('phrases')">오늘의 표현 보기</button><button class="secondary" onclick="show('quiz')">테스트 시작</button></div></div>
+<div class="panel"><h2>오늘의 핵심 문장</h2><div id="daily"></div></div>
+</section>
+<section id="course" class="view"><div class="panel"><h2>12주 여행 회화 커리큘럼</h2><p class="small">주차를 선택해 학습하고 완료 표시를 남길 수 있습니다.</p><div id="weeks"></div></div></section>
+<section id="talk" class="view"><div class="panel"><div class="row between"><div><h2 style="margin-bottom:3px">상황별 회화 역할극</h2><span class="small">상대방의 질문에 학습 언어로 답해 보세요.</span></div><button class="secondary" onclick="resetChat()">대화 초기화</button></div>
+<div id="chat" class="chat" aria-live="polite"></div><div class="compose"><textarea id="answer" placeholder="여기에 답변을 입력하세요. 마이크 입력이 안 되면 키보드의 음성 입력을 사용하세요."></textarea><button class="mic" id="micBtn" title="음성 입력">🎙️</button></div>
+<div class="row between" style="margin-top:8px"><span id="micStatus" class="small">마이크 상태 확인 전</span><button id="sendBtn" onclick="sendAnswer()">답변 보내기</button></div>
+<div id="micHelp" class="notice" style="display:none;margin-top:10px">이 실행 환경에서는 브라우저 내장 음성인식을 사용할 수 없습니다. 입력창을 선택한 뒤 삼성 키보드의 마이크 버튼으로 말해 주세요. 음성인식은 키보드가 처리하며, 인식된 문장이 입력창에 들어옵니다.</div>
+<div class="small" style="margin-top:10px">참고: 이 앱은 서버형 AI가 아니라 내장된 여행 상황과 답변 예시로 작동하는 오프라인 역할극입니다.</div>
+</div></section>
+<section id="phrases" class="view"><div class="panel"><h2>여행 필수 표현</h2><p class="small">🔊 버튼을 누르면 기기의 음성 합성 기능으로 발음을 들을 수 있습니다.</p><div id="words"></div></div></section>
+<section id="quiz" class="view"><div class="panel"><h2>오늘의 표현 테스트</h2><div id="quizArea"></div></div></section>
+<section id="record" class="view"><div class="panel"><h2>나의 학습 기록</h2><div id="recordArea"></div><div class="row"><button class="secondary" onclick="exportData()">기록 백업</button><button class="secondary" onclick="clearData()">기록 초기화</button></div></div></section>
+</main></div></div>
+<footer>Travel Language Coach · 단일 HTML · 외부 CDN / 라이브러리 / 서버 연결 없음</footer>
+<script>
+const DB={
+en:{
+title:"여행에서 바로 쓰는 영어",sub:"하루 30분, 초급부터 시작하는 실전 여행 회화",lang:"en-US",
+weeks:[
+["여행 준비와 기본 인사","인사, 자기소개, 숫자, 시간"],
+["공항 체크인","수하물, 좌석, 탑승권, 보안 검색"],
+["비행기 안에서","기내식, 물·담요 요청, 불편 표현"],
+["입국 심사","방문 목적, 체류 기간, 숙소 설명"],
+["교통과 길 찾기","택시, 지하철, 환승, 방향 묻기"],
+["호텔 체크인","예약 확인, 조식, 와이파이, 체크아웃"],
+["레스토랑과 카페","주문, 추천 메뉴, 계산"],
+["쇼핑과 결제","가격, 사이즈, 환불, 카드 결제"],
+["관광과 사진","입장권, 운영 시간, 사진 부탁"],
+["문제 상황","분실, 예약 오류, 도움 요청"],
+["자연스러운 대화","취향, 일정, 간단한 의견"],
+["종합 실전 여행","공항부터 귀국까지 통합 역할극"]],
+phrases:[
+["Hello. Nice to meet you.","안녕하세요. 만나서 반갑습니다."],["Could you help me, please?","도와주시겠어요?"],["Where is the nearest station?","가장 가까운 역이 어디인가요?"],["I'd like to check in.","체크인하고 싶습니다."],["I have a reservation.","예약했습니다."],["Could I have some water?","물 좀 주시겠어요?"],["How much is this?","이것은 얼마인가요?"],["Could you speak more slowly?","조금 더 천천히 말씀해 주시겠어요?"],["Can I pay by card?","카드로 결제할 수 있나요?"],["Could you take a picture for me?","사진 한 장 찍어주시겠어요?"],["I think I'm lost.","길을 잃은 것 같아요."],["Thank you for your help.","도와주셔서 감사합니다."]],
+scenarios:[
+["공항 체크인",["Good morning. Where are you flying today?","May I see your passport, please?","Would you prefer a window or an aisle seat?","Your gate is number 12. Have a nice flight!"]],
+["호텔",["Welcome to our hotel. Do you have a reservation?","Could I have your name, please?","Breakfast is served from 7 to 10 a.m.","Here is your room key. Enjoy your stay!"]],
+["레스토랑",["Hello! Table for how many?","Are you ready to order?","Would you like something to drink?","How was everything?"]],
+["쇼핑",["Hello! Can I help you find anything?","What size are you looking for?","Would you like to try it on?","You can pay at the counter."]]],
+quiz:[
+["'예약했습니다.'에 해당하는 표현은?",["I have a reservation.","I have a direction.","I have a question."],0],
+["'조금 더 천천히 말씀해 주세요.'는?",["Speak now.","Could you speak more slowly?","Please go away."],1],
+["'카드로 결제할 수 있나요?'는?",["Can I pay by card?","Can I take a card?","Where is my card?"],0],
+["'이것은 얼마인가요?'는?",["How old is this?","How much is this?","How many is this?"],1],
+["'도와주시겠어요?'는?",["Could you help me, please?","Could you leave me?","Could you wait there?"],0]]
+},
+ja:{
+title:"旅行でそのまま使える日本語",sub:"1日30分、初級から始める実践旅行会話",lang:"ja-JP",
+weeks:[
+["旅行の準備と基本のあいさつ","あいさつ、自己紹介、数字、時間"],
+["空港でのチェックイン","荷物、座席、搭乗券、保安検査"],
+["飛行機の中で","機内食、水・毛布のお願い"],
+["入国審査","旅行の目的、滞在期間、ホテル"],
+["交通と道案内","タクシー、電車、乗り換え、道"],
+["ホテルのチェックイン","予約確認、朝食、Wi-Fi"],
+["レストランとカフェ","注文、おすすめ、会計"],
+["買い物と支払い","値段、サイズ、返品、カード"],
+["観光と写真","チケット、営業時間、写真のお願い"],
+["トラブルへの対応","紛失、予約の問題、助けを求める"],
+["自然な会話","好み、予定、簡単な感想"],
+["旅行の総合練習","空港から帰国までのロールプレイ"]],
+phrases:[
+["こんにちは。","안녕하세요."],["ありがとうございます。","감사합니다."],["手伝っていただけますか。","도와주시겠어요?"],["駅はどこですか。","역은 어디인가요?"],["予約しています。","예약했습니다."],["お水をいただけますか。","물을 주시겠어요?"],["これはいくらですか。","이것은 얼마인가요?"],["もう少しゆっくり話してください。","조금 더 천천히 말씀해 주세요."],["カードで払えますか。","카드로 결제할 수 있나요?"],["写真を撮っていただけますか。","사진을 찍어주시겠어요?"],["道に迷いました。","길을 잃었습니다."],["助けてくれてありがとうございます。","도와주셔서 감사합니다."]],
+scenarios:[
+["空港",["こんにちは。どちらまで行かれますか。","パスポートを見せていただけますか。","窓側と通路側、どちらがよろしいですか。","搭乗口は12番です。よい旅を！"]],
+["ホテル",["いらっしゃいませ。ご予約はございますか。","お名前をお願いします。","朝食は7時から10時までです。","こちらがお部屋の鍵です。ごゆっくりどうぞ。"]],
+["レストラン",["いらっしゃいませ。何名様ですか。","ご注文はお決まりですか。","お飲み物はいかがですか。","お料理はいかがでしたか。"]],
+["買い物",["いらっしゃいませ。何かお探しですか。","サイズはいかがなさいますか。","ご試着なさいますか。","お会計はあちらです。"]]],
+quiz:[
+["「예약했습니다。」にあたる表現は？",["予約しています。","駅に行きます。","水をください。"],0],
+["「천천히 말해 주세요。」は？",["早く来てください。","もう少しゆっくり話してください。","もう帰ります。"],1],
+["「카드로 결제할 수 있나요？」は？",["カードで払えますか。","カードはどこですか。","現金があります。"],0],
+["「이것은 얼마인가요？」は？",["これは何ですか。","これはいくらですか。","これは誰ですか。"],1],
+["「도와주시겠어요？」は？",["手伝っていただけますか。","見てもいいですか。","待ってください。"],0]]
+}
+};
+let lang="en",scenarioIndex=0,turn=0,quizIndex=0,quizScore=0,quizDone=false;
+let state=loadState();
+function loadState(){try{return JSON.parse(localStorage.getItem("tlc_state")||"{}")}catch(e){return {}}}
+function save(){try{localStorage.setItem("tlc_state",JSON.stringify(state))}catch(e){}}
+function data(){return DB[lang]}
+function show(id){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===id));document.querySelectorAll(".navbtn").forEach(x=>x.classList.toggle("active",x.dataset.view===id));if(id==="talk")resetChat();if(id==="quiz")renderQuiz()}
+document.querySelectorAll(".navbtn").forEach(b=>b.addEventListener("click",()=>show(b.dataset.view)));
+document.getElementById("language").addEventListener("change",e=>{lang=e.target.value;scenarioIndex=0;quizIndex=0;quizScore=0;quizDone=false;renderAll()});
+function renderAll(){
+document.documentElement.lang=lang==="en"?"en":"ja";document.getElementById("heroTitle").textContent=data().title;document.getElementById("heroSub").textContent=data().sub;
+let s=document.getElementById("scenario");s.innerHTML="";data().scenarios.forEach((x,i)=>{let o=document.createElement("option");o.value=i;o.textContent=x[0];s.append(o)});s.value=scenarioIndex;
+s.onchange=()=>{scenarioIndex=+s.value;resetChat()};
+renderWeeks();renderWords();renderQuiz();renderDaily();renderStats();resetChat();
+}
+function renderWeeks(){let el=document.getElementById("weeks");el.innerHTML="";data().weeks.forEach((w,i)=>{let key=lang+"_"+i,done=!!state[key];let d=document.createElement("div");d.className="lesson";d.innerHTML=`<div><b>${i+1}주차 · ${w[0]}</b><small>${w[1]}</small></div><button class="${done?'secondary':''}" data-week="${i}">${done?'완료 ✓':'완료 표시'}</button>`;el.append(d)});el.querySelectorAll("button").forEach(b=>b.onclick=()=>{state[lang+"_"+b.dataset.week]=!state[lang+"_"+b.dataset.week];save();renderWeeks();renderStats()})}
+function speak(text){if(!("speechSynthesis"in window)){alert("이 브라우저는 음성 읽기를 지원하지 않습니다.");return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);u.lang=data().lang;u.rate=.88;speechSynthesis.speak(u)}
+function renderWords(){let el=document.getElementById("words");el.innerHTML="";data().phrases.forEach(p=>{let d=document.createElement("div");d.className="word";d.innerHTML=`<div><strong>${p[0]}</strong><small>${p[1]}</small></div><button class="secondary">🔊 듣기</button>`;d.querySelector("button").onclick=()=>speak(p[0]);el.append(d)})}
+function renderDaily(){let el=document.getElementById("daily");el.innerHTML="";data().phrases.slice(0,3).forEach(p=>{let d=document.createElement("div");d.className="word";d.innerHTML=`<div><strong>${p[0]}</strong><small>${p[1]}</small></div><button class="secondary">🔊</button>`;d.querySelector("button").onclick=()=>speak(p[0]);el.append(d)})}
+function resetChat(){turn=0;let el=document.getElementById("chat");el.innerHTML="";addMsg("coach",data().scenarios[scenarioIndex][1][0]);document.getElementById("micHelp").style.display="none";document.getElementById("micStatus").textContent="음성 입력 기능 확인 중"}
+function addMsg(type,text){let d=document.createElement("div");d.className="msg "+type;d.textContent=text;document.getElementById("chat").append(d);document.getElementById("chat").scrollTop=99999}
+function sendAnswer(){let inp=document.getElementById("answer"),v=inp.value.trim();if(!v)return;addMsg("user",v);inp.value="";let lines=data().scenarios[scenarioIndex][1];turn++;if(turn<lines.length)addMsg("coach",lines[turn]);else addMsg("coach",lang==="en"?"Great job! Let's try the conversation again or choose another situation.":"よくできました！もう一度練習するか、別の場面を選びましょう。");}
+document.getElementById("sendBtn").onclick=sendAnswer;
+document.getElementById("answer").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendAnswer()}});
+/* Microphone strategy:
+   - Never assume file:// or content:// can request mic access.
+   - Prefer browser SpeechRecognition only in a secure context.
+   - If unsupported or insecure, hand off to the OS keyboard's voice typing.
+   - Do not repeatedly request permissions or leave a broken listening state. */
+let recognition=null,listening=false;
+function setMicStatus(t){document.getElementById("micStatus").textContent=t}
+function stopMic(){try{recognition&&recognition.stop()}catch(e){}listening=false;document.getElementById("micBtn").classList.remove("listening")}
+function keyboardVoiceFallback(reason){stopMic();document.getElementById("micHelp").style.display="block";setMicStatus(reason+" · 키보드 마이크를 사용하세요.");let a=document.getElementById("answer");a.focus();try{a.click()}catch(e){}}
+function startMic(){
+const secure=window.isSecureContext===true;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!secure){keyboardVoiceFallback("현재 파일 실행 방식에서는 브라우저 마이크 권한이 제한됩니다");return}
+if(!SR){keyboardVoiceFallback("이 브라우저는 내장 음성인식을 지원하지 않습니다");return}
+try{
+recognition=new SR();recognition.lang=data().lang;recognition.interimResults=true;recognition.continuous=false;recognition.maxAlternatives=1;
+recognition.onstart=()=>{listening=true;document.getElementById("micBtn").classList.add("listening");setMicStatus("듣고 있습니다… 말씀해 주세요.")};
+recognition.onresult=e=>{let text="";for(let i=e.resultIndex;i<e.results.length;i++)text+=e.results[i][0].transcript;document.getElementById("answer").value=text};
+recognition.onerror=e=>{let msg=e.error==="not-allowed"?"마이크 권한이 거부됨":e.error==="audio-capture"?"마이크 장치를 찾을 수 없음":e.error==="network"?"음성인식 네트워크 오류":"음성인식 오류";keyboardVoiceFallback(msg)};
+recognition.onend=()=>{stopMic();setMicStatus("음성 입력 종료 · 내용을 확인하고 답변 보내기를 누르세요.")};
+recognition.start();
+}catch(e){keyboardVoiceFallback("마이크를 시작할 수 없습니다")}
+}
+document.getElementById("micBtn").onclick=()=>{if(listening){stopMic();return}startMic()};
+function renderQuiz(){let el=document.getElementById("quizArea");if(!el)return;let q=data().quiz;if(quizDone){el.innerHTML=`<h3>테스트 완료</h3><p>정답 ${quizScore} / ${q.length}개</p><button onclick="quizIndex=0;quizScore=0;quizDone=false;renderQuiz()">다시 풀기</button>`;return}let x=q[quizIndex];el.innerHTML=`<p class="small">문제 ${quizIndex+1} / ${q.length}</p><h3>${x[0]}</h3>`;x[1].forEach((v,i)=>{let b=document.createElement("button");b.className="option";b.textContent=(i+1)+". "+v;b.onclick=()=>{el.querySelectorAll("button").forEach(z=>z.disabled=true);if(i===x[2]){quizScore++;b.classList.add("correct")}else{b.classList.add("wrong");el.querySelectorAll("button")[x[2]].classList.add("correct")}let n=document.createElement("p");n.className="small";n.textContent=i===x[2]?"정답입니다!":"아쉽지만 정답을 확인해 보세요.";el.append(n);let next=document.createElement("button");next.textContent=quizIndex===q.length-1?"결과 보기":"다음 문제";next.onclick=()=>{quizIndex++;if(quizIndex>=q.length){quizDone=true;state["score_"+lang]=Math.round(quizScore/q.length*100);save()}renderQuiz();renderStats()};el.append(next)};el.append(b)})}
+function renderStats(){let dates=state.dates||[];let today=new Date().toISOString().slice(0,10);if(!dates.includes(today)){dates.push(today);state.dates=dates;save()}document.getElementById("days").textContent=dates.length;let done=0;data().weeks.forEach((_,i)=>{if(state[lang+"_"+i])done++});document.getElementById("done").textContent=done;document.getElementById("pct").textContent=Math.round(done/12*100)+"%";document.getElementById("bar").style.width=(done/12*100)+"%";document.getElementById("score").textContent=state["score_"+lang]===undefined?"-":state["score_"+lang]+"점";let sorted=[...dates].sort().reverse();let streak=0,d=new Date();for(let i=0;i<dates.length+1;i++){let key=d.toISOString().slice(0,10);if(dates.includes(key)){streak++;d.setDate(d.getDate()-1)}else break}document.getElementById("streak").textContent=streak;document.getElementById("recordArea").innerHTML=`<p>학습한 날짜: <b>${dates.length}일</b></p><p>현재 언어(${lang==="en"?"영어":"일본어"}) 완료 레슨: <b>${done}/12주</b></p><p>최근 테스트 점수: <b>${state["score_"+lang]===undefined?"기록 없음":state["score_"+lang]+"점"}</b></p>`}
+function exportData(){let blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="travel-language-progress.json";a.click();URL.revokeObjectURL(url)}
+function clearData(){if(confirm("이 브라우저에 저장된 학습 기록을 모두 삭제할까요?")){state={};save();renderStats();renderWeeks()}}
+renderAll();
+</script>
+</body></html>
