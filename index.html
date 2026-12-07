@@ -35,7 +35,7 @@ button:disabled{opacity:.45;cursor:not-allowed}select{background:white;color:var
 textarea,input{font:inherit;border:1px solid var(--line);border-radius:10px;padding:11px;width:100%;background:white;color:var(--ink)}
 textarea{min-height:74px;resize:vertical}.compose{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:9px}
 .mic.listening{background:#c83e4d;animation:pulse 1s infinite}@keyframes pulse{50%{opacity:.65}}
-.ai-feedback{margin-top:12px;border:1px solid #cbd7ff;background:#f8faff;border-radius:12px;padding:13px;line-height:1.55}.ai-feedback h3{margin:0 0 8px}.ai-line{margin:9px 0}.ai-line b{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}.ai-score{display:inline-flex;align-items:center;gap:5px;background:#eaf8f1;color:#146c4a;border-radius:20px;padding:4px 9px;font-size:12px;font-weight:750}.ai-config{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end;margin-top:12px}.ai-config label{font-size:12px;color:var(--muted);display:block;margin-bottom:5px}.ai-config input{min-width:0}.ai-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.notice{background:var(--amber);color:#76511b;padding:12px;border-radius:11px;font-size:13px;line-height:1.55}
+.feedback-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:10px 0}.feedback-score{background:#eef2f8;border-radius:10px;padding:9px;text-align:center}.feedback-score b{display:block;font-size:20px}.feedback-item{padding:9px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.5}.feedback-item strong{display:block;margin-bottom:3px}.notice{background:var(--amber);color:#76511b;padding:12px;border-radius:11px;font-size:13px;line-height:1.55}
 .good{color:var(--green)}.word{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .word:last-child{border:0}.word strong{display:block}.word small{color:var(--muted)}
 .option{display:block;width:100%;text-align:left;background:white;color:var(--ink);border:1px solid var(--line);margin:8px 0}
@@ -75,12 +75,9 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
 <section id="course" class="view"><div class="panel"><h2>12주 여행 회화 커리큘럼</h2><p class="small">주차를 선택해 학습하고 완료 표시를 남길 수 있습니다.</p><div id="weeks"></div></div></section>
 <section id="talk" class="view"><div class="panel"><div class="row between"><div><h2 style="margin-bottom:3px">상황별 회화 역할극</h2><span class="small">상대방의 질문에 학습 언어로 답해 보세요.</span></div><button class="secondary" onclick="resetChat()">대화 초기화</button></div>
 <div id="chat" class="chat" aria-live="polite"></div><div class="compose"><textarea id="answer" placeholder="여기에 답변을 입력하세요. 마이크 입력이 안 되면 키보드의 음성 입력을 사용하세요."></textarea><button class="mic" id="micBtn" title="음성 입력">🎙️</button></div>
-<div class="row between" style="margin-top:8px"><span id="micStatus" class="small">마이크 상태 확인 전</span><button id="sendBtn" onclick="sendAnswer()">AI 코치에게 답변 보내기</button></div>
+<div class="row between" style="margin-top:8px"><span id="micStatus" class="small">마이크 상태 확인 전</span><button id="sendBtn" onclick="sendAnswer()">답변 보내기</button></div>
 <div id="micHelp" class="notice" style="display:none;margin-top:10px">이 실행 환경에서는 브라우저 내장 음성인식을 사용할 수 없습니다. 입력창을 선택한 뒤 삼성 키보드의 마이크 버튼으로 말해 주세요. 음성인식은 키보드가 처리하며, 인식된 문장이 입력창에 들어옵니다.</div>
-<div class="ai-config"><div><label for="aiAccessCode">AI 접속 코드 (배포 설정에서 지정한 코드)</label><input id="aiAccessCode" type="password" autocomplete="off" placeholder="Netlify에 설정한 APP_ACCESS_CODE"></div><button class="secondary" id="saveAiCodeBtn" type="button">코드 적용</button></div>
-<div id="aiStatus" class="small" style="margin-top:7px">AI 코치 연결 준비 · 인터넷 연결 및 서버 배포가 필요합니다.</div>
-<div id="aiFeedback" class="ai-feedback" style="display:none" aria-live="polite"></div>
-<div class="small" style="margin-top:10px">AI 코치는 답변을 분석해 문장 교정, 모범답안, 한국어 설명, 점수와 다음 질문을 제공합니다. API 키는 서버에만 저장됩니다.</div>
+<div class="small" style="margin-top:10px">오프라인 코치: 문법·표현 규칙과 상황별 예문을 이용해 답변을 분석합니다. 자유로운 생성형 AI와 달리 분석 범위에는 한계가 있습니다.</div>
 </div></section>
 <section id="phrases" class="view"><div class="panel"><h2>여행 필수 표현</h2><p class="small">🔊 버튼을 누르면 기기의 음성 합성 기능으로 발음을 들을 수 있습니다.</p><div id="words"></div></div></section>
 <section id="quiz" class="view"><div class="panel"><h2>오늘의 표현 테스트</h2><div id="quizArea"></div></div></section>
@@ -166,8 +163,7 @@ function renderWeeks(){let el=document.getElementById("weeks");el.innerHTML="";d
 function speak(text){if(!("speechSynthesis"in window)){alert("이 브라우저는 음성 읽기를 지원하지 않습니다.");return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);u.lang=data().lang;u.rate=.88;speechSynthesis.speak(u)}
 function renderWords(){let el=document.getElementById("words");el.innerHTML="";data().phrases.forEach(p=>{let d=document.createElement("div");d.className="word";d.innerHTML=`<div><strong>${p[0]}</strong><small>${p[1]}</small></div><button class="secondary">🔊 듣기</button>`;d.querySelector("button").onclick=()=>speak(p[0]);el.append(d)})}
 function renderDaily(){let el=document.getElementById("daily");el.innerHTML="";data().phrases.slice(0,3).forEach(p=>{let d=document.createElement("div");d.className="word";d.innerHTML=`<div><strong>${p[0]}</strong><small>${p[1]}</small></div><button class="secondary">🔊</button>`;d.querySelector("button").onclick=()=>speak(p[0]);el.append(d)})}
-let chatHistory=[];
-function resetChat(){turn=0;chatHistory=[];let el=document.getElementById("chat");el.innerHTML="";addMsg("coach",data().scenarios[scenarioIndex][1][0]);document.getElementById("micHelp").style.display="none";document.getElementById("micStatus").textContent="음성 입력 기능 확인 중";document.getElementById("aiFeedback").style.display="none";document.getElementById("aiStatus").textContent="AI 코치 대기 중 · 답변을 보내면 분석합니다."}
+function resetChat(){turn=0;let el=document.getElementById("chat");el.innerHTML="";addMsg("coach",data().scenarios[scenarioIndex][1][0]);document.getElementById("coachFeedback").style.display="none";document.getElementById("coachFeedback").innerHTML="";document.getElementById("micHelp").style.display="none";document.getElementById("micStatus").textContent="음성 입력 기능 확인 중"}
 function addMsg(type,text){
 let d=document.createElement("div");d.className="msg "+type;
 let content=document.createElement("span");content.textContent=text;d.append(content);
@@ -176,36 +172,74 @@ let b=document.createElement("button");b.type="button";b.className="speak-btn";b
 }
 document.getElementById("chat").append(d);document.getElementById("chat").scrollTop=99999
 }
-function setAiStatus(t){document.getElementById("aiStatus").textContent=t}
-function renderAiFeedback(result){
- const box=document.getElementById("aiFeedback");box.innerHTML="";box.style.display="block";
- const score=document.createElement("div");score.className="ai-score";score.textContent="회화 점수 · "+Math.max(0,Math.min(100,Number(result.score)||0))+" / 100";box.append(score);
- const fields=[["문장 교정",result.corrected_sentence],["더 자연스러운 모범답안",result.model_answer],["한국어 설명",result.explanation_ko],["잘한 점 / 개선할 점",result.feedback_ko]];
- fields.forEach(([label,value])=>{if(!value)return;let d=document.createElement("div");d.className="ai-line";let b=document.createElement("b");b.textContent=label;let t=document.createElement("div");t.textContent=value;d.append(b,t);box.append(d)});
- const actions=document.createElement("div");actions.className="ai-actions";
- [["교정 문장 듣기",result.corrected_sentence],["모범답안 듣기",result.model_answer]].forEach(([label,value])=>{if(value){let b=document.createElement("button");b.type="button";b.className="secondary";b.textContent="🔊 "+label;b.onclick=()=>speak(value);actions.append(b)}});
- box.append(actions);
+const MODEL_ANSWERS={
+ en:{
+  "공항 체크인":["I'm flying to Tokyo.","Of course. Here is my passport.","A window seat, please."],
+  "ホテル":["Yes, I have a reservation under [your name].","My name is [your name].","Thank you. That sounds great."],
+  "レストラン":["A table for two, please.","Yes, I'm ready to order.","Water, please.","Everything was delicious, thank you."],
+  "쇼핑":["Yes, I'm looking for a jacket.","I'm looking for a medium.","Yes, I'd like to try it on.","Thank you. I'll pay by card."]
+ },
+ ja:{
+  "空港":["東京までお願いします。","はい、こちらがパスポートです。","窓側の席をお願いします。"],
+  "ホテル":["はい、予約しています。","[名前]と申します。","ありがとうございます。"],
+  "レストラン":["二人です。","はい、お願いします。","お水をお願いします。","とてもおいしかったです。ありがとうございます。"],
+  "買い物":["はい、ジャケットを探しています。","Mサイズを探しています。","はい、試着したいです。","カードでお願いします。"]
+ }
+};
+function escapeHTML(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function analyzeAnswer(answer,scenario,turnNo){
+ const a=answer.trim(), lower=a.toLowerCase();let issues=[],natural="",tip="",model="";
+ const ja=lang==='ja';
+ if(!ja){
+  const rules=[
+   [/\bi am agree\b/i,"I agree.","agree는 동사이므로 am을 함께 쓰지 않아요.","I agree."],
+   [/\bi have (\d+) years old\b/i,"I am $1 years old.","나이를 말할 때는 have가 아니라 be동사를 사용해요.","I am 30 years old."],
+   [/\bwhere (?:is )?(?:the )?(?:station|toilet|bathroom)\b/i,"Where is the station?","장소의 위치를 물을 때는 Where is ...? 형태가 자연스러워요.","Where is the nearest station?"],
+   [/\bi stay (?:here )?for (\w+) nights?\b/i,"I'll be staying for $1 nights.","여행 중 숙박 기간을 말할 때는 I'll be staying for ...가 자연스러워요.","I'll be staying for two nights."],
+   [/\bi want (?:a )?water\b/i,"I'd like some water, please.","가게나 식당에서는 I want보다 I'd like ...가 더 공손해요.","I'd like some water, please."],
+   [/\b(he|she) go to\b/i,"$1 goes to ...","3인칭 단수 현재형에는 동사에 -s가 붙어요.","She goes to the hotel."]
+  ];
+  for(const [re,fix,why,example] of rules){if(re.test(a)){issues.push({fix:a.replace(re,fix),why});model=example;break}}
+  if(!issues.length){if(a.length<5){issues.push({fix:"Try answering with a complete short sentence.",why:"짧은 단어만 말하기보다 주어와 동사를 포함한 문장으로 답해 보세요."})}else if(!/[.!?]$/.test(a)){natural=a.replace(/[.!?]*$/,'.');tip="문장 끝에 마침표를 붙이면 더 깔끔해요."}}
+  const replacements=[["I want to","I'd like to"],["Give me","Could I have"],["I don't know where is","I don't know where"],["Can you","Could you"]];
+  if(!issues.length&&!natural){for(const [from,to] of replacements){let re=new RegExp(from.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i');if(re.test(a)){natural=a.replace(re,to);tip="의미는 통하지만, 이 표현이 조금 더 공손하고 자연스러워요.";break}}}
+  if(!model){const key=scenario;const arr=MODEL_ANSWERS.en[key]||["Yes, please.","Here you are, thank you.","That sounds good."];model=arr[Math.min(Math.max(turnNo-1,0),arr.length-1)]}
+ }else{
+  const rules=[
+   [/私わ|僕わ|俺わ/,'私は','조사 は는 발음이 wa여도 표기는 は를 사용해요.','私は旅行で来ました。'],
+   [/ありがとうございましだ/,'ありがとうございました','과거형은 でした로 씁니다.','ありがとうございました。'],
+   [/これいくら/,'これはいくらですか。','정중하게 물을 때는 は와 ですか를 붙이면 자연스러워요.','これはいくらですか。'],
+   [/水ください/,'お水をください。','を를 넣으면 문장이 더 정확하고 자연스러워요.','お水をお願いします。'],
+   [/予約あります/,'予約があります。','あります 앞에 が를 넣는 형태가 기본이에요.','予約があります。']
+  ];
+  for(const [re,fix,why,example] of rules){if(re.test(a)){issues.push({fix:a.replace(re,fix),why});model=example;break}}
+  if(!issues.length&&a.length<3)issues.push({fix:"短い文で答えてみましょう。",why:"主語や目的語を加えると、もっと伝わりやすくなります。"});
+  if(!model){const arr=MODEL_ANSWERS.ja[scenario]||["はい、お願いします。","ありがとうございます。","そうですね。"] ;model=arr[Math.min(Math.max(turnNo-1,0),arr.length-1)]}
+  if(!issues.length&&/[です|ます]$/.test(a))tip="丁寧な言い方ができています。この調子です！";
+ }
+ const words=a.split(/\s+/).filter(Boolean).length;
+ const relevance=(a.length>=5?30:12)+(words>=4?5:0);
+ const grammar=issues.length?18:30;
+ const vocabulary=(words>=4||a.length>=12)?25:(a.length>=6?19:12);
+ const naturalness=natural||issues.length?14:(tip?22:25);
+ const total=Math.max(35,Math.min(100,Math.round((grammar+vocabulary+naturalness+relevance)/1.1)));
+ return {issues,natural,tip,model,total,grammar:Math.min(100,Math.round(grammar/30*100)),vocabulary:Math.min(100,Math.round(vocabulary/25*100)),naturalness:Math.min(100,Math.round(naturalness/25*100))};
 }
-async function sendAnswer(){
- const inp=document.getElementById("answer"),v=inp.value.trim();if(!v)return;
- const send=document.getElementById("sendBtn"),access=document.getElementById("aiAccessCode").value.trim();
- if(!access){setAiStatus("AI 접속 코드를 입력해 주세요. 배포 설정의 APP_ACCESS_CODE와 같은 값입니다.");document.getElementById("aiAccessCode").focus();return}
- addMsg("user",v);inp.value="";send.disabled=true;send.textContent="AI 분석 중…";setAiStatus("문장과 상황을 분석하고 있습니다…");
- if(chatHistory.length===0)chatHistory.push({role:"assistant",content:data().scenarios[scenarioIndex][1][0]});
- chatHistory.push({role:"user",content:v});chatHistory=chatHistory.slice(-12);
- try{
-  const response=await fetch("/.netlify/functions/coach",{method:"POST",headers:{"Content-Type":"application/json","x-app-access-code":access},body:JSON.stringify({language:lang,scenario:data().scenarios[scenarioIndex][0],conversation:chatHistory,user_answer:v,level:"초급",goal:"여행 회화"})});
-  const payload=await response.json().catch(()=>({error:"서버 응답을 읽을 수 없습니다."}));
-  if(!response.ok)throw new Error(payload.error||("서버 오류 ("+response.status+")"));
-  const result=payload.result||payload;renderAiFeedback(result);turn++;
-  if(result.next_prompt){addMsg("coach",result.next_prompt);chatHistory.push({role:"assistant",content:result.next_prompt});chatHistory=chatHistory.slice(-12)}
-  setAiStatus("분석 완료 · 다음 답변을 입력해 대화를 이어가세요.");
- }catch(err){
-  setAiStatus("AI 연결 실패: "+(err.message||"알 수 없는 오류")+" · Netlify 배포와 API 설정을 확인하세요.");
-  const box=document.getElementById("aiFeedback");box.style.display="block";box.textContent="AI 분석을 완료하지 못했습니다. 답변 내용은 대화창에 남아 있으니 서버 배포, 접속 코드, API 키 설정을 확인한 뒤 다시 시도해 주세요.";
- }finally{send.disabled=false;send.textContent="AI 코치에게 답변 보내기"}
+function renderFeedback(result){
+ const el=document.getElementById('coachFeedback');el.style.display='block';
+ let issueHTML=result.issues.map(x=>`<div class="feedback-item"><strong>🛠️ 교정 표현</strong>${escapeHTML(x.fix)}<br><span class="small">${escapeHTML(x.why)}</span></div>`).join('');
+ let naturalHTML=result.natural?`<div class="feedback-item"><strong>✨ 더 자연스러운 표현</strong>${escapeHTML(result.natural)}<br><span class="small">${escapeHTML(result.tip||'실제 회화에서 더 부드럽게 들리는 표현이에요.')}</span></div>`:(result.tip?`<div class="feedback-item"><strong>💡 코치 팁</strong>${escapeHTML(result.tip)}</div>`:'');
+ el.innerHTML=`<div class="row between"><h3 style="margin:0">🧑‍🏫 답변 코칭</h3><b>종합 ${result.total}점</b></div><div class="feedback-grid"><div class="feedback-score"><b>${result.grammar}</b><span class="small">문법</span></div><div class="feedback-score"><b>${result.vocabulary}</b><span class="small">어휘·문장</span></div><div class="feedback-score"><b>${result.naturalness}</b><span class="small">자연스러움</span></div></div>${issueHTML}${naturalHTML}<div class="feedback-item"><strong>📘 모범 답안</strong>${escapeHTML(result.model)} <button class="secondary" style="padding:5px 8px;margin-left:5px" onclick="speak(${JSON.stringify(result.model).replace(/</g,'\\u003c')})">🔊 듣기</button></div><div class="small" style="margin-top:8px">평가는 내장된 규칙과 문장 길이·표현 패턴을 이용한 학습용 참고 점수입니다. 원어민 평가나 정밀한 AI 분석은 아닙니다.</div>`;
 }
-
+function sendAnswer(){
+ let inp=document.getElementById('answer'),v=inp.value.trim();if(!v)return;
+ addMsg('user',v);inp.value='';
+ const lines=data().scenarios[scenarioIndex][1];turn++;
+ const result=analyzeAnswer(v,data().scenarios[scenarioIndex][0],turn);renderFeedback(result);
+ if(turn<lines.length){addMsg('coach',lines[turn]);}
+ else addMsg('coach',lang==='en'?'Great job! Your role-play is complete. Try another round and use the corrected expression.':'よくできました！ロールプレイは終了です。修正した表現を使って、もう一度練習しましょう。');
+}
+document.getElementById("sendBtn").onclick=sendAnswer;
 document.getElementById("answer").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendAnswer()}});
 /* Microphone strategy:
    - Never assume file:// or content:// can request mic access.
