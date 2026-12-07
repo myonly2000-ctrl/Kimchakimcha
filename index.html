@@ -74,8 +74,8 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
 </section>
 <section id="course" class="view"><div class="panel"><h2>12주 여행 회화 커리큘럼</h2><p class="small">주차를 선택해 학습하고 완료 표시를 남길 수 있습니다.</p><div id="weeks"></div></div></section>
 <section id="talk" class="view"><div class="panel"><div class="row between"><div><h2 style="margin-bottom:3px">상황별 회화 역할극</h2><span class="small">상대방의 질문에 학습 언어로 답해 보세요.</span></div><button class="secondary" onclick="resetChat()">대화 초기화</button></div>
-<div id="chat" class="chat" aria-live="polite"></div><div class="compose"><textarea id="answer" placeholder="여기에 답변을 입력하세요. 마이크 입력이 안 되면 키보드의 음성 입력을 사용하세요."></textarea><button class="mic" id="micBtn" title="음성 입력">🎙️</button></div>
-<div class="row between" style="margin-top:8px"><span id="micStatus" class="small">마이크 상태 확인 전</span><button id="sendBtn" onclick="sendAnswer()">답변 보내기</button></div>
+<div id="chat" class="chat" aria-live="polite"></div><div id="coachFeedback" class="panel" style="display:none;margin:10px 0;background:#fbfcff" aria-live="polite"></div><div class="compose"><textarea id="answer" placeholder="여기에 답변을 입력하세요. 마이크 입력이 안 되면 키보드의 음성 입력을 사용하세요."></textarea><button class="mic" id="micBtn" title="음성 입력">🎙️</button></div>
+<div class="row between" style="margin-top:8px"><span id="micStatus" class="small">마이크 상태 확인 전</span><button id="sendBtn">답변 보내기</button></div>
 <div id="micHelp" class="notice" style="display:none;margin-top:10px">이 실행 환경에서는 브라우저 내장 음성인식을 사용할 수 없습니다. 입력창을 선택한 뒤 삼성 키보드의 마이크 버튼으로 말해 주세요. 음성인식은 키보드가 처리하며, 인식된 문장이 입력창에 들어옵니다.</div>
 <div class="small" style="margin-top:10px">오프라인 코치: 문법·표현 규칙과 상황별 예문을 이용해 답변을 분석합니다. 자유로운 생성형 AI와 달리 분석 범위에는 한계가 있습니다.</div>
 </div></section>
@@ -174,16 +174,16 @@ document.getElementById("chat").append(d);document.getElementById("chat").scroll
 }
 const MODEL_ANSWERS={
  en:{
-  "공항 체크인":["I'm flying to Tokyo.","Of course. Here is my passport.","A window seat, please."],
-  "ホテル":["Yes, I have a reservation under [your name].","My name is [your name].","Thank you. That sounds great."],
-  "レストラン":["A table for two, please.","Yes, I'm ready to order.","Water, please.","Everything was delicious, thank you."],
-  "쇼핑":["Yes, I'm looking for a jacket.","I'm looking for a medium.","Yes, I'd like to try it on.","Thank you. I'll pay by card."]
+  "0":["I'm flying to Tokyo.","Of course. Here is my passport.","A window seat, please."],
+  "1":["Yes, I have a reservation under [your name].","My name is [your name].","Thank you. That sounds great."],
+  "2":["A table for two, please.","Yes, I'm ready to order.","Water, please.","Everything was delicious, thank you."],
+  "3":["Yes, I'm looking for a jacket.","I'm looking for a medium.","Yes, I'd like to try it on.","Thank you. I'll pay by card."]
  },
  ja:{
-  "空港":["東京までお願いします。","はい、こちらがパスポートです。","窓側の席をお願いします。"],
-  "ホテル":["はい、予約しています。","[名前]と申します。","ありがとうございます。"],
-  "レストラン":["二人です。","はい、お願いします。","お水をお願いします。","とてもおいしかったです。ありがとうございます。"],
-  "買い物":["はい、ジャケットを探しています。","Mサイズを探しています。","はい、試着したいです。","カードでお願いします。"]
+  "0":["東京までお願いします。","はい、こちらがパスポートです。","窓側の席をお願いします。"],
+  "1":["はい、予約しています。","[名前]と申します。","ありがとうございます。"],
+  "2":["二人です。","はい、お願いします。","お水をお願いします。","とてもおいしかったです。ありがとうございます。"],
+  "3":["はい、ジャケットを探しています。","Mサイズを探しています。","はい、試着したいです。","カードでお願いします。"]
  }
 };
 function escapeHTML(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -203,7 +203,7 @@ function analyzeAnswer(answer,scenario,turnNo){
   if(!issues.length){if(a.length<5){issues.push({fix:"Try answering with a complete short sentence.",why:"짧은 단어만 말하기보다 주어와 동사를 포함한 문장으로 답해 보세요."})}else if(!/[.!?]$/.test(a)){natural=a.replace(/[.!?]*$/,'.');tip="문장 끝에 마침표를 붙이면 더 깔끔해요."}}
   const replacements=[["I want to","I'd like to"],["Give me","Could I have"],["I don't know where is","I don't know where"],["Can you","Could you"]];
   if(!issues.length&&!natural){for(const [from,to] of replacements){let re=new RegExp(from.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i');if(re.test(a)){natural=a.replace(re,to);tip="의미는 통하지만, 이 표현이 조금 더 공손하고 자연스러워요.";break}}}
-  if(!model){const key=scenario;const arr=MODEL_ANSWERS.en[key]||["Yes, please.","Here you are, thank you.","That sounds good."];model=arr[Math.min(Math.max(turnNo-1,0),arr.length-1)]}
+  if(!model){const key=String(scenarioIndex);const arr=MODEL_ANSWERS.en[key]||["Yes, please.","Here you are, thank you.","That sounds good."];model=arr[Math.min(Math.max(turnNo-1,0),arr.length-1)]}
  }else{
   const rules=[
    [/私わ|僕わ|俺わ/,'私は','조사 は는 발음이 wa여도 표기는 は를 사용해요.','私は旅行で来ました。'],
@@ -214,7 +214,7 @@ function analyzeAnswer(answer,scenario,turnNo){
   ];
   for(const [re,fix,why,example] of rules){if(re.test(a)){issues.push({fix:a.replace(re,fix),why});model=example;break}}
   if(!issues.length&&a.length<3)issues.push({fix:"短い文で答えてみましょう。",why:"主語や目的語を加えると、もっと伝わりやすくなります。"});
-  if(!model){const arr=MODEL_ANSWERS.ja[scenario]||["はい、お願いします。","ありがとうございます。","そうですね。"] ;model=arr[Math.min(Math.max(turnNo-1,0),arr.length-1)]}
+  if(!model){const arr=MODEL_ANSWERS.ja[String(scenarioIndex)]||["はい、お願いします。","ありがとうございます。","そうですね。"] ;model=arr[Math.min(Math.max(turnNo-1,0),arr.length-1)]}
   if(!issues.length&&/[です|ます]$/.test(a))tip="丁寧な言い方ができています。この調子です！";
  }
  const words=a.split(/\s+/).filter(Boolean).length;
@@ -226,7 +226,7 @@ function analyzeAnswer(answer,scenario,turnNo){
  return {issues,natural,tip,model,total,grammar:Math.min(100,Math.round(grammar/30*100)),vocabulary:Math.min(100,Math.round(vocabulary/25*100)),naturalness:Math.min(100,Math.round(naturalness/25*100))};
 }
 function renderFeedback(result){
- const el=document.getElementById('coachFeedback');el.style.display='block';
+ const el=document.getElementById('coachFeedback');if(!el)return;el.style.display='block';
  let issueHTML=result.issues.map(x=>`<div class="feedback-item"><strong>🛠️ 교정 표현</strong>${escapeHTML(x.fix)}<br><span class="small">${escapeHTML(x.why)}</span></div>`).join('');
  let naturalHTML=result.natural?`<div class="feedback-item"><strong>✨ 더 자연스러운 표현</strong>${escapeHTML(result.natural)}<br><span class="small">${escapeHTML(result.tip||'실제 회화에서 더 부드럽게 들리는 표현이에요.')}</span></div>`:(result.tip?`<div class="feedback-item"><strong>💡 코치 팁</strong>${escapeHTML(result.tip)}</div>`:'');
  el.innerHTML=`<div class="row between"><h3 style="margin:0">🧑‍🏫 답변 코칭</h3><b>종합 ${result.total}점</b></div><div class="feedback-grid"><div class="feedback-score"><b>${result.grammar}</b><span class="small">문법</span></div><div class="feedback-score"><b>${result.vocabulary}</b><span class="small">어휘·문장</span></div><div class="feedback-score"><b>${result.naturalness}</b><span class="small">자연스러움</span></div></div>${issueHTML}${naturalHTML}<div class="feedback-item"><strong>📘 모범 답안</strong>${escapeHTML(result.model)} <button class="secondary" style="padding:5px 8px;margin-left:5px" onclick="speak(${JSON.stringify(result.model).replace(/</g,'\\u003c')})">🔊 듣기</button></div><div class="small" style="margin-top:8px">평가는 내장된 규칙과 문장 길이·표현 패턴을 이용한 학습용 참고 점수입니다. 원어민 평가나 정밀한 AI 분석은 아닙니다.</div>`;
@@ -239,7 +239,7 @@ function sendAnswer(){
  if(turn<lines.length){addMsg('coach',lines[turn]);}
  else addMsg('coach',lang==='en'?'Great job! Your role-play is complete. Try another round and use the corrected expression.':'よくできました！ロールプレイは終了です。修正した表現を使って、もう一度練習しましょう。');
 }
-document.getElementById("sendBtn").onclick=sendAnswer;
+document.getElementById("sendBtn").addEventListener("click",sendAnswer);
 document.getElementById("answer").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendAnswer()}});
 /* Microphone strategy:
    - Never assume file:// or content:// can request mic access.
