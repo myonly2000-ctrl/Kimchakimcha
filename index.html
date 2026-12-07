@@ -163,14 +163,24 @@ function renderWeeks(){let el=document.getElementById("weeks");el.innerHTML="";d
 function speak(text){
  const synth=window.speechSynthesis;
  if(!synth||typeof window.SpeechSynthesisUtterance!=="function"){
-  alert("현재 브라우저에서 음성 읽기를 지원하지 않습니다. 삼성 인터넷 또는 Chrome 최신 버전으로 다시 시도해 주세요.");return;
+  alert("현재 브라우저가 음성 읽기 기능을 지원하지 않습니다. 삼성 인터넷 또는 Chrome을 최신 버전으로 업데이트해 주세요.");return;
  }
- const targetLang=data().lang|| (lang==="ja"?"ja-JP":"en-US");
+ const spoken=String(text||"").trim();
+ if(!spoken){alert("재생할 문장이 없습니다.");return;}
  try{
-  synth.cancel();
-  const utterance=new SpeechSynthesisUtterance(String(text||""));
-  utterance.lang=targetLang;utterance.rate=0.88;utterance.pitch=1;
-  const voices=synth.getVoices?synth.getVoices():[];
+  // 모바일 브라우저에서는 사용자 클릭의 실행 흐름 안에서 speak()를 바로 호출해야
+  // 사용자 동작 권한이 유지되는 경우가 있어 지연 실행(setTimeout)을 사용하지 않습니다.
+  if(synth.speaking||synth.pending) synth.cancel();
+  const utterance=new SpeechSynthesisUtterance(spoken);
+  const targetLang=data().lang||(lang==="ja"?"ja-JP":"en-US");
+  utterance.lang=targetLang;
+  utterance.rate=0.88;
+  utterance.pitch=1;
+  utterance.volume=1;
+  // 음성 목록은 비어 있을 수 있으므로 일치하는 음성이 있을 때만 지정하고,
+  // 없으면 브라우저의 기본 음성 엔진이 utterance.lang을 기준으로 선택하게 둡니다.
+  let voices=[];
+  try{voices=synth.getVoices?synth.getVoices():[]}catch(e){console.warn("getVoices failed",e)}
   const prefix=targetLang.toLowerCase().split("-")[0];
   const voice=voices.find(v=>(v.lang||"").toLowerCase()===targetLang.toLowerCase())
     ||voices.find(v=>(v.lang||"").toLowerCase().startsWith(prefix+"-"))
@@ -178,12 +188,14 @@ function speak(text){
   if(voice)utterance.voice=voice;
   utterance.onerror=function(event){
    console.warn("Speech synthesis error:",event.error);
-   if(event.error!=="canceled"&&event.error!=="interrupted") alert("음성 재생에 실패했습니다. 휴대전화의 설정 > 일반 > 글자 읽어주기(TTS)에서 음성 엔진과 해당 언어 음성이 설치되어 있는지 확인해 주세요.");
+   if(event.error!=="canceled"&&event.error!=="interrupted"){
+    alert("음성 재생에 실패했습니다("+(event.error||"알 수 없는 오류")+"). 휴대전화의 설정 > 일반 > 글자 읽어주기에서 TTS 엔진과 영어/일본어 음성을 확인해 주세요.");
+   }
   };
   utterance.onstart=function(){console.log("Speech started:",targetLang,voice?voice.name:"기본 음성")};
-  // 일부 모바일 브라우저는 cancel 직후 즉시 speak를 호출하면 재생을 누락해 짧게 간격을 둡니다.
-  window.setTimeout(()=>{try{if(synth.paused)synth.resume();synth.speak(utterance)}catch(err){console.error(err);alert("음성 재생을 시작하지 못했습니다. TTS 설정을 확인해 주세요.")}},120);
- }catch(err){console.error(err);alert("음성 재생 중 오류가 발생했습니다. 휴대전화의 TTS 설정을 확인해 주세요.");}
+  synth.resume();
+  synth.speak(utterance);
+ }catch(err){console.error(err);alert("음성 재생 중 오류가 발생했습니다: "+(err.message||err));}
 }
 function renderWords(){let el=document.getElementById("words");el.innerHTML="";data().phrases.forEach(p=>{let d=document.createElement("div");d.className="word";d.innerHTML=`<div><strong>${p[0]}</strong><small>${p[1]}</small></div><button class="secondary">🔊 듣기</button>`;d.querySelector("button").onclick=()=>speak(p[0]);el.append(d)})}
 function renderDaily(){let el=document.getElementById("daily");el.innerHTML="";data().phrases.slice(0,3).forEach(p=>{let d=document.createElement("div");d.className="word";d.innerHTML=`<div><strong>${p[0]}</strong><small>${p[1]}</small></div><button class="secondary">🔊</button>`;d.querySelector("button").onclick=()=>speak(p[0]);el.append(d)})}
@@ -253,7 +265,9 @@ function renderFeedback(result){
  const el=document.getElementById('coachFeedback');if(!el)return;el.style.display='block';
  let issueHTML=result.issues.map(x=>`<div class="feedback-item"><strong>🛠️ 교정 표현</strong>${escapeHTML(x.fix)}<br><span class="small">${escapeHTML(x.why)}</span></div>`).join('');
  let naturalHTML=result.natural?`<div class="feedback-item"><strong>✨ 더 자연스러운 표현</strong>${escapeHTML(result.natural)}<br><span class="small">${escapeHTML(result.tip||'실제 회화에서 더 부드럽게 들리는 표현이에요.')}</span></div>`:(result.tip?`<div class="feedback-item"><strong>💡 코치 팁</strong>${escapeHTML(result.tip)}</div>`:'');
- el.innerHTML=`<div class="row between"><h3 style="margin:0">🧑‍🏫 답변 코칭</h3><b>종합 ${result.total}점</b></div><div class="feedback-grid"><div class="feedback-score"><b>${result.grammar}</b><span class="small">문법</span></div><div class="feedback-score"><b>${result.vocabulary}</b><span class="small">어휘·문장</span></div><div class="feedback-score"><b>${result.naturalness}</b><span class="small">자연스러움</span></div></div>${issueHTML}${naturalHTML}<div class="feedback-item"><strong>📘 모범 답안</strong>${escapeHTML(result.model)} <button type="button" class="secondary" style="padding:5px 8px;margin-left:5px" onclick="speak(${JSON.stringify(result.model).replace(/</g,'\\u003c')})">🔊 듣기</button></div><div class="small" style="margin-top:8px">평가는 내장된 규칙과 문장 길이·표현 패턴을 이용한 학습용 참고 점수입니다. 원어민 평가나 정밀한 AI 분석은 아닙니다.</div>`;
+ el.innerHTML=`<div class="row between"><h3 style="margin:0">🧑‍🏫 답변 코칭</h3><b>종합 ${result.total}점</b></div><div class="feedback-grid"><div class="feedback-score"><b>${result.grammar}</b><span class="small">문법</span></div><div class="feedback-score"><b>${result.vocabulary}</b><span class="small">어휘·문장</span></div><div class="feedback-score"><b>${result.naturalness}</b><span class="small">자연스러움</span></div></div>${issueHTML}${naturalHTML}<div class="feedback-item"><strong>📘 모범 답안</strong><span id="modelAnswerText">${escapeHTML(result.model)}</span> <button type="button" id="modelAnswerSpeak" class="secondary" style="padding:5px 8px;margin-left:5px">🔊 듣기</button></div><div class="small" style="margin-top:8px">평가는 내장된 규칙과 문장 길이·표현 패턴을 이용한 학습용 참고 점수입니다. 원어민 평가나 정밀한 AI 분석은 아닙니다.</div>`;
+ const playButton=el.querySelector('#modelAnswerSpeak');
+ if(playButton)playButton.addEventListener('click',()=>speak(result.model));
 }
 function sendAnswer(){
  let inp=document.getElementById('answer'),v=inp.value.trim();if(!v)return;
