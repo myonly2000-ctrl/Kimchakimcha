@@ -4,18 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#15243b">
-<title>Travel Language Coach</title>
+<title>Language Coach · 여행 & 비즈니스</title>
 <style>
 :root{--bg:#f3f6fb;--card:#fff;--ink:#172338;--muted:#64748b;--line:#e4eaf2;--blue:#315ee8;--blue2:#eaf0ff;--green:#16845b;--amber:#fff4df}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif}
 header{background:linear-gradient(130deg,#14243d,#244a77);color:white;padding:22px 16px 28px}
+header.biz-mode{background:linear-gradient(130deg,#182232,#2c3e50)}
 .top,.wrap{max-width:1050px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .brand{font-weight:800;font-size:18px}.pill{border:1px solid #ffffff55;border-radius:30px;padding:6px 11px;font-size:12px}
 h1{font-size:27px;margin:20px 0 6px}header p{margin:0;color:#dce7f5;font-size:14px}
 .wrap{padding:16px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:-3px}
 .stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:15px;box-shadow:0 3px 12px #1a31500a}
 .stat b{font-size:23px;display:block}.stat span,.muted,.small{font-size:12px;color:var(--muted)}
-.layout{display:grid;grid-template-columns:220px 1fr;gap:14px;margin-top:14px}
+.layout{display:grid;grid-template-columns:235px 1fr;gap:14px;margin-top:14px}
 nav{display:grid;gap:7px}.navbtn,button,select{font:inherit}.navbtn{background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px;text-align:left;color:var(--ink);cursor:pointer}
 .navbtn.active{background:var(--blue2);border-color:#b9c9ff;color:#244bc8;font-weight:700}
 main{min-width:0}.view{display:none}.view.active{display:block}.panel{margin-bottom:13px}
@@ -46,8 +47,8 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
 </style>
 </head>
 <body>
-<header><div class="top"><div class="brand">✈ Travel Language Coach</div><span class="pill">독립 실행형 · English / 日本語</span></div>
-<h1 id="heroTitle">여행에서 바로 쓰는 영어</h1><p id="heroSub">하루 30분, 초급부터 시작하는 실전 여행 회화</p></header>
+<header id="topHeader"><div class="top"><div class="brand" id="brandTitle">✈ Travel & Business Coach</div><span class="pill">독립 실행형 · English / 日本語 / 中文</span></div>
+<h1 id="heroTitle">여행에서 바로 쓰는 영어</h1><p id="heroSub">하루 30분, 단계별로 익히는 실전 회화</p></header>
 <div class="wrap">
 <section class="stats">
 <div class="stat"><b id="days">0</b><span>학습한 날짜</span></div><div class="stat"><b id="done">0</b><span>완료한 레슨</span></div>
@@ -55,258 +56,1088 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
 </section>
 <div class="layout">
 <aside class="panel"><h3>학습 메뉴</h3><nav class="nav">
-<button class="navbtn active" data-view="home">🏠 대시보드</button><button class="navbtn" data-view="course">🗺️ 12주 커리큘럼</button>
-<button class="navbtn" data-view="talk">💬 회화 역할극</button><button class="navbtn" data-view="phrases">📚 필수 표현</button>
-<button class="navbtn" data-view="quiz">✍️ 단어 테스트</button><button class="navbtn" data-view="record">📈 학습 기록</button>
+<button type="button" class="navbtn active" data-view="home" onclick="show('home')">🏠 대시보드</button><button type="button" class="navbtn" data-view="course" onclick="show('course')">🗺️ 12주 커리큘럼</button>
+<button type="button" class="navbtn" data-view="talk" onclick="show('talk')">💬 회화 역할극</button><button type="button" class="navbtn" data-view="phrases" onclick="show('phrases')">📚 필수 표현</button>
+<button type="button" class="navbtn" data-view="quiz" onclick="show('quiz')">✍️ 단어 테스트</button><button type="button" class="navbtn" data-view="record" onclick="show('record')">📈 학습 기록</button>
 </nav><hr style="border:0;border-top:1px solid var(--line);margin:15px 0">
-<label class="small" for="language">학습 언어</label><select id="language" style="width:100%;margin:6px 0 12px"><option value="en">영어 English</option><option value="ja">일본어 日本語</option></select>
-<label class="small" for="scenario">회화 상황</label><select id="scenario" style="width:100%;margin:6px 0 12px"></select>
+<label class="small" for="domain">학습 분야</label>
+<select id="domain" onchange="onFilterChange()" style="width:100%;margin:6px 0 12px">
+  <option value="travel">✈️ 여행 회화</option>
+  <option value="biz">💼 비즈니스 회화</option>
+</select>
+<label class="small" for="language">학습 언어</label>
+<select id="language" onchange="onFilterChange()" style="width:100%;margin:6px 0 12px">
+  <option value="en">영어 English</option>
+  <option value="ja">일본어 日本語</option>
+  <option value="zh">중국어 中文</option>
+</select>
+<label class="small" for="level">난이도 선택</label>
+<select id="level" onchange="onFilterChange()" style="width:100%;margin:6px 0 12px">
+  <option value="beg">초급 (기초·필수 회화)</option>
+  <option value="mid">중급 (응용·실무 대처)</option>
+  <option value="adv">고급 (심층·협상 및 소통)</option>
+</select>
+<label class="small" for="scenario">회화 상황</label>
+<select id="scenario" onchange="onScenarioChange()" style="width:100%;margin:6px 0 12px"></select>
 <div class="notice">학습 기록은 이 브라우저에 저장됩니다. 브라우저 데이터 삭제 또는 다른 기기에서는 기록이 유지되지 않을 수 있습니다.</div>
 </aside>
 <main>
 <section id="home" class="view active">
-<div class="panel"><h2>오늘의 학습</h2><div class="row between"><div><b>30분 여행 회화 루틴</b><div class="small">표현 익히기 → 역할극 → 복습 테스트</div></div><span class="pill" style="color:#315ee8;border-color:#cbd7ff">초급 · 여행</span></div>
-<div class="grid2" style="margin-top:13px"><div class="tile"><b>① 표현 학습 · 10분</b><span class="small">오늘의 핵심 문장 5개 듣고 따라 말하기</span></div><div class="tile"><b>② 상황 회화 · 15분</b><span class="small">공항·호텔·식당에서 대화 연습</span></div><div class="tile"><b>③ 복습 테스트 · 5분</b><span class="small">표현과 단어를 퀴즈로 확인</span></div><div class="tile"><b>④ 발음 듣기</b><span class="small">기기에서 지원하는 음성으로 문장 듣기</span></div></div>
-<div style="margin-top:15px"><div class="row between"><b>전체 학습 진도</b><span id="pct" class="small">0%</span></div><div class="progress"><span id="bar"></span></div></div>
+<div class="panel"><h2>오늘의 학습</h2><div class="row between"><div><b id="routineTitle">30분 실전 회화 루틴</b><div class="small">표현 익히기 → 역할극 → 복습 테스트</div></div><span id="levelBadge" class="pill" style="color:#315ee8;border-color:#cbd7ff">여행 · 영어 · 초급</span></div>
+<div class="grid2" style="margin-top:13px"><div class="tile"><b>① 표현 학습 · 10분</b><span class="small">오늘의 핵심 문장 듣고 따라 말하기</span></div><div class="tile"><b>② 상황 회화 · 15분</b><span class="small">선택한 분야·난이도에 맞춰 대화 연습</span></div><div class="tile"><b>③ 복습 테스트 · 5분</b><span class="small">표현과 단어를 퀴즈로 확인</span></div><div class="tile"><b>④ 발음 듣기</b><span class="small">기기에서 지원하는 음성으로 문장 듣기</span></div></div>
+<div style="margin-top:15px"><div class="row between"><b>현재 과정 진도</b><span id="pct" class="small">0%</span></div><div class="progress"><span id="bar"></span></div></div>
 </div>
 <div class="panel"><h2>바로 시작하기</h2><div class="row"><button onclick="show('talk')">회화 연습 시작</button><button class="secondary" onclick="show('phrases')">오늘의 표현 보기</button><button class="secondary" onclick="show('quiz')">테스트 시작</button></div></div>
 <div class="panel"><h2>오늘의 핵심 문장</h2><div id="daily"></div></div>
 </section>
-<section id="course" class="view"><div class="panel"><h2>12주 여행 회화 커리큘럼</h2><p class="small">주차를 선택해 학습하고 완료 표시를 남길 수 있습니다.</p><div id="weeks"></div></div></section>
+<section id="course" class="view"><div class="panel"><h2 id="courseTitle">12주 회화 커리큘럼</h2><p class="small">주차를 선택해 학습하고 완료 표시를 남길 수 있습니다.</p><div id="weeks"></div></div></section>
 <section id="talk" class="view"><div class="panel"><div class="row between"><div><h2 style="margin-bottom:3px">상황별 회화 역할극</h2><span class="small">상대방의 질문에 학습 언어로 답해 보세요.</span></div><button class="secondary" onclick="resetChat()">대화 초기화</button></div>
 <div id="chat" class="chat" aria-live="polite"></div><div id="coachFeedback" class="panel" style="display:none;margin:10px 0;background:#fbfcff" aria-live="polite"></div><div class="compose"><textarea id="answer" placeholder="여기에 답변을 입력하세요. 마이크 입력이 안 되면 키보드의 음성 입력을 사용하세요."></textarea><button class="mic" id="micBtn" title="음성 입력">🎙️</button></div>
 <div class="row between" style="margin-top:8px"><span id="micStatus" class="small">마이크 상태 확인 전</span><button id="sendBtn">답변 보내기</button></div>
-<div id="micHelp" class="notice" style="display:none;margin-top:10px">이 실행 환경에서는 브라우저 내장 음성인식을 사용할 수 없습니다. 입력창을 선택한 뒤 삼성 키보드의 마이크 버튼으로 말해 주세요. 음성인식은 키보드가 처리하며, 인식된 문장이 입력창에 들어옵니다.</div>
+<div id="micHelp" class="notice" style="display:none;margin-top:10px">이 실행 환경에서는 브라우저 내장 음성인식을 사용할 수 없습니다. 입력창을 선택한 뒤 기기 키보드의 마이크 버튼으로 말해 주세요.</div>
 <div class="small" style="margin-top:10px">오프라인 코치: 문법·표현 규칙과 상황별 예문을 이용해 답변을 분석합니다. 자유로운 생성형 AI와 달리 분석 범위에는 한계가 있습니다.</div>
 </div></section>
-<section id="phrases" class="view"><div class="panel"><h2>여행 필수 표현</h2><p class="small">🔊 버튼을 누르면 기기의 음성 합성 기능으로 발음을 들을 수 있습니다.</p><div id="words"></div></div></section>
+<section id="phrases" class="view"><div class="panel"><h2 id="phrasesTitle">단계별 필수 표현</h2><p class="small">🔊 버튼을 누르면 기기의 음성 합성 기능으로 발음을 들을 수 있습니다.</p><div id="words"></div></div></section>
 <section id="quiz" class="view"><div class="panel"><h2>오늘의 표현 테스트</h2><div id="quizArea"></div></div></section>
 <section id="record" class="view"><div class="panel"><h2>나의 학습 기록</h2><div id="recordArea"></div><div class="row"><button class="secondary" onclick="exportData()">기록 백업</button><button class="secondary" onclick="clearData()">기록 초기화</button></div></div></section>
 </main></div></div>
-<footer>Travel Language Coach · 단일 HTML · 외부 CDN / 라이브러리 / 서버 연결 없음</footer>
+<footer>Travel & Business Language Coach · 단일 HTML · 외부 CDN / 라이브러리 / 서버 연결 없음</footer>
 <script>
+const DOMAIN_NAMES={travel:"여행",biz:"비즈니스"};
+const LANG_NAMES={en:"영어",ja:"일본어",zh:"중국어"};
+const LEVEL_NAMES={beg:"초급",mid:"중급",adv:"고급"};
+const LANG_CODES={en:"en-US",ja:"ja-JP",zh:"zh-CN"};
+
 const DB={
-en:{
-title:"여행에서 바로 쓰는 영어",sub:"하루 30분, 초급부터 시작하는 실전 여행 회화",lang:"en-US",
-weeks:[
-["여행 준비와 기본 인사","인사, 자기소개, 숫자, 시간"],
-["공항 체크인","수하물, 좌석, 탑승권, 보안 검색"],
-["비행기 안에서","기내식, 물·담요 요청, 불편 표현"],
-["입국 심사","방문 목적, 체류 기간, 숙소 설명"],
-["교통과 길 찾기","택시, 지하철, 환승, 방향 묻기"],
-["호텔 체크인","예약 확인, 조식, 와이파이, 체크아웃"],
-["레스토랑과 카페","주문, 추천 메뉴, 계산"],
-["쇼핑과 결제","가격, 사이즈, 환불, 카드 결제"],
-["관광과 사진","입장권, 운영 시간, 사진 부탁"],
-["문제 상황","분실, 예약 오류, 도움 요청"],
-["자연스러운 대화","취향, 일정, 간단한 의견"],
-["종합 실전 여행","공항부터 귀국까지 통합 역할극"]],
-phrases:[
-["Hello. Nice to meet you.","안녕하세요. 만나서 반갑습니다."],["Could you help me, please?","도와주시겠어요?"],["Where is the nearest station?","가장 가까운 역이 어디인가요?"],["I'd like to check in.","체크인하고 싶습니다."],["I have a reservation.","예약했습니다."],["Could I have some water?","물 좀 주시겠어요?"],["How much is this?","이것은 얼마인가요?"],["Could you speak more slowly?","조금 더 천천히 말씀해 주시겠어요?"],["Can I pay by card?","카드로 결제할 수 있나요?"],["Could you take a picture for me?","사진 한 장 찍어주시겠어요?"],["I think I'm lost.","길을 잃은 것 같아요."],["Thank you for your help.","도와주셔서 감사합니다."]],
-scenarios:[
-["공항 체크인",["Good morning. Where are you flying today?","May I see your passport, please?","Would you prefer a window or an aisle seat?","Your gate is number 12. Have a nice flight!"]],
-["호텔",["Welcome to our hotel. Do you have a reservation?","Could I have your name, please?","Breakfast is served from 7 to 10 a.m.","Here is your room key. Enjoy your stay!"]],
-["레스토랑",["Hello! Table for how many?","Are you ready to order?","Would you like something to drink?","How was everything?"]],
-["쇼핑",["Hello! Can I help you find anything?","What size are you looking for?","Would you like to try it on?","You can pay at the counter."]]],
-quiz:[
-["'예약했습니다.'에 해당하는 표현은?",["I have a reservation.","I have a direction.","I have a question."],0],
-["'조금 더 천천히 말씀해 주세요.'는?",["Speak now.","Could you speak more slowly?","Please go away."],1],
-["'카드로 결제할 수 있나요?'는?",["Can I pay by card?","Can I take a card?","Where is my card?"],0],
-["'이것은 얼마인가요?'는?",["How old is this?","How much is this?","How many is this?"],1],
-["'도와주시겠어요?'는?",["Could you help me, please?","Could you leave me?","Could you wait there?"],0]]
+travel:{
+  en:{
+    beg:{
+      title:"여행에서 바로 쓰는 영어 (초급)",sub:"하루 30분, 기초부터 시작하는 실전 여행 회화",
+      weeks:[
+        ["여행 준비와 기본 인사","인사, 자기소개, 숫자, 시간"],["공항 체크인","수하물, 좌석, 탑승권, 보안 검색"],
+        ["비행기 안에서","기내식, 물·담요 요청, 불편 표현"],["입국 심사","방문 목적, 체류 기간, 숙소 설명"],
+        ["교통과 길 찾기","택시, 지하철, 환승, 방향 묻기"],["호텔 체크인","예약 확인, 조식, 와이파이, 체크아웃"],
+        ["레스토랑과 카페","주문, 추천 메뉴, 계산"],["쇼핑과 결제","가격, 사이즈, 환불, 카드 결제"],
+        ["관광과 사진","입장권, 운영 시간, 사진 부탁"],["문제 상황","분실, 예약 오류, 도움 요청"],
+        ["자연스러운 대화","취향, 일정, 간단한 의견"],["종합 실전 여행","공항부터 귀국까지 통합 역할극"]
+      ],
+      phrases:[
+        ["Hello. Nice to meet you.","안녕하세요. 만나서 반갑습니다."],["Could you help me, please?","도와주시겠어요?"],
+        ["Where is the nearest station?","가장 가까운 역이 어디인가요?"],["I'd like to check in.","체크인하고 싶습니다."],
+        ["I have a reservation.","예약했습니다."],["Could I have some water?","물 좀 주시겠어요?"],
+        ["How much is this?","이것은 얼마인가요?"],["Could you speak more slowly?","조금 더 천천히 말씀해 주시겠어요?"],
+        ["Can I pay by card?","카드로 결제할 수 있나요?"],["Could you take a picture for me?","사진 한 장 찍어주시겠어요?"]
+      ],
+      scenarios:[
+        ["공항 체크인",["Good morning. Where are you flying today?","May I see your passport, please?","Would you prefer a window or an aisle seat?","Your gate is number 12. Have a nice flight!"]],
+        ["호텔",["Welcome to our hotel. Do you have a reservation?","Could I have your name, please?","Breakfast is served from 7 to 10 a.m.","Here is your room key. Enjoy your stay!"]],
+        ["레스토랑",["Hello! Table for how many?","Are you ready to order?","Would you like something to drink?","How was everything?"]]
+      ],
+      models:{
+        "0":["I'm flying to Tokyo.","Of course. Here is my passport.","A window seat, please.","Thank you very much. Have a nice day!"],
+        "1":["Yes, I have a reservation under Kim.","My name is Minho Kim.","Thank you. That sounds great.","Thank you. I'm looking forward to my stay."],
+        "2":["A table for two, please.","Yes, I'm ready to order.","Water, please.","Everything was delicious, thank you."]
+      },
+      quiz:[
+        ["'예약했습니다.'에 해당하는 표현은?",["I have a reservation.","I have a direction.","I have a question."],0],
+        ["'조금 더 천천히 말씀해 주세요.'는?",["Speak now.","Could you speak more slowly?","Please go away."],1],
+        ["'카드로 결제할 수 있나요?'는?",["Can I pay by card?","Can I take a card?","Where is my card?"],0],
+        ["'이것은 얼마인가요?'는?",["How old is this?","How much is this?","How many is this?"],1],
+        ["'도와주시겠어요?'는?",["Could you help me, please?","Could you leave me?","Could you wait there?"],0]
+      ]
+    },
+    mid:{
+      title:"상황에 유연하게 대처하는 영어 (중급)",sub:"예약 변경, 요청 사항 전달, 현지인과 스몰토크 익히기",
+      weeks:[
+        ["자연스러운 스몰토크","날씨, 여행 일정 공유, 가벼운 대화 이어가기"],["항공편 변경과 지연","연결편 문의, 수하물 분실 신고, 좌석 변경"],
+        ["숙소 컨디션 요청","객실 업그레이드 문의, 시설 고장 수리 요청"],["맛집 탐색과 세부 주문","알레르기 안내, 굽기 정도, 로컬 메뉴 추천받기"],
+        ["대중교통과 렌터카","패스권 비교, 픽업 장소 조율, 주유 및 보험"],["쇼핑 교환 및 면세","영수증 분실 대처, 다른 지점 재고 확인, 텍스프리"],
+        ["투어 예약과 일정 조율","가이드 투어 문의, 취소 규정 확인, 시간 변경"],["병원과 약국 이용","증상 구체적으로 설명하기, 복용법 묻기"],
+        ["현지 문화와 취미 대화","관심사 표현, 한국 문화 소개, 추천 장소 묻기"],["전화 예약과 문의","레스토랑·택시 전화 예약, 확인 번호 받기"],
+        ["감정과 의견 표현","만족·아쉬움 정중하게 전달하기, 비교하기"],["중급 종합 시뮬레이션","돌발 상황 해결부터 현지 친구 사귀기까지"]
+      ],
+      phrases:[
+        ["Is there any chance I could get a late check-out?","혹시 레이트 체크아웃이 가능할까요?"],
+        ["My connecting flight was delayed, so I missed it.","연결편이 지연되어 비행기를 놓쳤습니다."],
+        ["Could you recommend a local dish that isn't too spicy?","너무 맵지 않은 현지 요리를 추천해 주시겠어요?"],
+        ["The air conditioner in my room doesn't seem to be working.","제 방 에어컨이 작동하지 않는 것 같습니다."],
+        ["I'm allergic to peanuts, so please leave them out.","땅콩 알레르기가 있으니 빼주시기 바랍니다."],
+        ["What's the cancellation policy for this tour?","이 투어의 취소 규정이 어떻게 되나요?"]
+      ],
+      scenarios:[
+        ["항공편 지연 대처",["I'm sorry, your flight has been delayed by two hours.","Would you like me to check alternative flights for you?","We can also provide a meal voucher while you wait.","Your new boarding pass is ready. Anything else I can help with?"]],
+        ["호텔 객실 문의",["Front desk, how may I assist you?","I apologize for the inconvenience with the room. Would you like to switch rooms?","We can move you to a quiet room on a higher floor.","I'll send someone up with the new key right away."]]
+      ],
+      models:{
+        "0":["Oh no, I have a connecting flight in London. Will I make it?","Yes, please check if there is an earlier flight.","Thank you, a meal voucher would be great.","No, that's everything. Thanks for your help."],
+        "1":["Hi, the air conditioner in room 405 isn't working properly.","Yes, switching to another room would be wonderful.","That sounds perfect, thank you.","I really appreciate your quick help."]
+      },
+      quiz:[
+        ["'레이트 체크아웃이 가능할까요?'를 정중하게 묻는 표현은?",["Is there any chance I could get a late check-out?","Give me a late check-out now.","When do I leave the hotel?"],0],
+        ["'땅콩 알레르기가 있습니다.'에 해당하는 표현은?",["I like peanuts very much.","I'm allergic to peanuts.","Where are the peanuts?"],1],
+        ["'이 투어의 취소 규정이 어떻게 되나요?'는?",["What's the cancellation policy for this tour?","How much is the tour bus?","Can I join the tour yesterday?"],0]
+      ]
+    },
+    adv:{
+      title:"원어민처럼 소통하는 심화 영어 (고급)",sub:"클레임 협상, 문화 토론, 뉘앙스 있는 의견 표현",
+      weeks:[
+        ["세련된 첫인상과 네트워킹","모임에서 자연스럽게 관계 맺기"],["정중한 항의와 보상 협상","과다 청구, 서비스 불만족 논리적으로 제기하기"],
+        ["긴급 상황과 공식 진술","분실·도난 경찰서 리포트 작성, 보험 청구 서류 문의"],["문화와 사회 이슈 토론","현지 문화·역사·트렌드에 대해 깊이 있는 의견 나누기"],
+        ["미묘한 뉘앙스와 완곡어법","직설적 표현 피하기, 정중한 거절과 대안 제시"],["예상치 못한 일정 차질 해결","파업·기상 악화 시 대안 경로 및 환불 협상"],
+        ["현지 미디어와 예술 감상평","전시·공연·영화에 대한 구체적인 감상 표현"],["계약 및 규정 세부 확인","렌터카·숙박 약관의 예외 조항과 책임 범위 따지기"],
+        ["설득력 있는 스토리텔링","경험담을 생생한 어휘와 관용구로 풀어내기"],["유머와 관용 표현 활용","원어민이 자주 쓰는 이디엄과 재치 있는 반응 익히기"],
+        ["지역 특색과 역사 심층 탐구","로컬 가이드와 심도 있는 질의응답"],["고급 종합 실전 마스터","협상·토론·돌발 위기 관리 통합 시뮬레이션"]
+      ],
+      phrases:[
+        ["I understand it's peak season, but this falls short of what was advertised.","성수기인 점은 이해하지만, 사전에 안내받은 조건에 미치지 못합니다."],
+        ["Could we look into a partial refund or a complimentary upgrade to resolve this?","이 문제를 해결하기 위해 부분 환불이나 무료 업그레이드를 검토해 주실 수 있을까요?"],
+        ["I'd appreciate it if you could provide an itemized receipt for insurance purposes.","보험 청구를 위해 항목별 상세 영수증을 발급해 주시면 감사하겠습니다."],
+        ["I hate to bring this up, but there seems to be a discrepancy on my bill.","이런 말씀을 드려 죄송하지만, 청구서에 금액 차이가 있는 것 같습니다."]
+      ],
+      scenarios:[
+        ["청구 오류 및 보상 협상",["Good morning. How can I help you with your folio today?","I see the extra charge here. Let me check what happened.","It appears to be a system error, though our policy usually requires manager approval.","I've adjusted the bill and applied a discount for the trouble. Will that work for you?"]]
+      ],
+      models:{
+        "0":["Hi, I hate to bring this up, but there's a discrepancy on my bill for room service I never ordered.","I'd appreciate it if you could look into that right away.","I understand, but since I checked out early, I shouldn't be charged for this.","Yes, removing that charge and applying the discount is very fair. Thank you."]
+      },
+      quiz:[
+        ["'청구서에 금액 차이가 있는 것 같습니다.'를 완곡하게 표현한 문장은?",["There seems to be a discrepancy on my bill.","Your bill is completely wrong.","I won't pay this bill."],0],
+        ["'항목별 상세 영수증'에 해당하는 표현은?",["an itemized receipt","a blank receipt","a handwritten note"],0]
+      ]
+    }
+  },
+  ja:{
+    beg:{
+      title:"旅行でそのまま使える日本語 (초급)",sub:"하루 30분, 기초부터 시작하는 실전 일본 여행 회화",
+      weeks:[
+        ["여행 준비와 기본 인사","인사, 자기소개, 숫자, 시간"],["공항 체크인","수하물, 좌석, 탑승권, 보안 검색"],
+        ["비행기 안에서","기내식, 물·담요 요청"],["입국 심사","방문 목적, 체류 기간, 호텔"],
+        ["교통과 길 찾기","택시, 전철, 환승, 길 묻기"],["호텔 체크인","예약 확인, 조식, 와이파이"],
+        ["레스토랑과 카페","주문, 추천 메뉴, 계산"],["쇼핑과 결제","가격, 사이즈, 면세, 카드 결제"],
+        ["관광과 사진","입장권, 영업시간, 사진 부탁"],["문제 상황","분실, 예약 오류, 도움 요청"],
+        ["자연스러운 대화","취향, 일정, 간단한 소감"],["여행 종합 연습","공항부터 귀국까지 역할극"]
+      ],
+      phrases:[
+        ["こんにちは。","안녕하세요."],["ありがとうございます。","감사합니다."],
+        ["手伝っていただけますか。","도와주시겠어요?"],["駅はどこですか。","역은 어디인가요?"],
+        ["予約しています。","예약했습니다."],["お水をいただけますか。","물을 주시겠어요?"],
+        ["これはいくらですか。","이것은 얼마인가요?"],["もう少しゆっくり話してください。","조금 더 천천히 말씀해 주세요."],
+        ["カードで払えますか。","카드로 결제할 수 있나요?"],["写真を撮っていただけますか。","사진을 찍어주시겠어요?"]
+      ],
+      scenarios:[
+        ["공항",["こんにちは。どちらまで行かれますか。","パスポートを見せていただけますか。","窓側と通路側、どちらがよろしいですか。","搭乗口は12番です。よい旅を！"]],
+        ["호텔",["いらっしゃいませ。ご予約はございますか。","お名前をお願いします。","朝食は7時から10時までです。","こちらがお部屋の鍵です。ごゆっくりどうぞ。"]]
+      ],
+      models:{
+        "0":["東京までお願いします。","はい、こちらがパスポートです。","窓側の席をお願いします。","ありがとうございます。行ってきます。"],
+        "1":["はい、予約しています。","キムと申します。","ありがとうございます。","ありがとうございます。お世話になります。"]
+      },
+      quiz:[
+        ["「예약했습니다。」에 해당하는 표현은?",["予約しています。","駅に行きます。","水をください。"],0],
+        ["「조금 더 천천히 말해 주세요.」는?",["早く来てください。","もう少しゆっくり話してください。","もう帰ります。"],1],
+        ["「카드로 결제할 수 있나요?」는?",["カードで払えますか。","カードはどこですか。","現金があります。"],0]
+      ]
+    },
+    mid:{
+      title:"状況に合わせて使いこなす日本語 (중급)",sub:"예약 변경, 요청 사항 전달, 현지인과 자연스러운 대화",
+      weeks:[
+        ["자연스러운 일상 대화","날씨, 여행 일정 공유, 가벼운 스몰토크"],["교통 패스와 환승 문의","특급열차 지정석, 버스 노선, IC카드 충전"],
+        ["호텔 요청과 트러블 대처","짐 보관, 레이트 체크아웃, 객실 비품 요청"],["이자카야와 맛집 주문","오토오시 문화, 추천 메뉴, 맵기·재료 조절"],
+        ["쇼핑과 면세 절차","면세 카운터 안내, 다른 색·사이즈 재고 확인"],["온천·료칸 이용 에티켓","가이세키 식사 시간, 유카타 착용, 대욕장 안내"],
+        ["병원과 약국에서 증상 말하기","두통·소화불량 설명, 알레르기 및 복용법 확인"],["티켓 예매와 일정 변경","미술관·테마파크 예약 확인, 시간 변경 요청"],
+        ["현지인과 취미·문화 이야기","한국과 일본의 문화 비교, 추천 스폿 묻기"],["전화 문의와 예약","식당 인원 변경, 분실물 센터 전화 문의"],
+        ["감정과 감상 표현하기","기쁨·아쉬움·감동을 풍부한 형용사로 표현"],["중급 종합 롤플레이","돌발 상황 해결부터 로컬 맛집 탐방까지"]
+      ],
+      phrases:[
+        ["チェックイン前ですが、荷物を預かっていただけますか。","체크인 전인데 짐을 맡아주실 수 있나요?"],
+        ["あまり辛くないおすすめの料理はありますか。","너무 맵지 않은 추천 요리가 있나요?"],
+        ["免税の手続きはどこでできますか。","면세 절차는 어디서 할 수 있나요?"],
+        ["アレルギーがあるので、エビを抜いてもらえますか。","알레르기가 있어서 새우를 빼주실 수 있나요?"]
+      ],
+      scenarios:[
+        ["호텔 짐 보관 및 요청",["いらっしゃいませ。ご用件を伺います。","チェックインは15時からですが、お荷物はお預かりできます。","こちらの番号札をお持ちください。","他にも何かお手伝いできることはありますか。"]]
+      ],
+      models:{
+        "0":["15時にチェックイン予定なのですが、先に荷物を預けられますか。","ありがとうございます。助かります。","はい、受け取りました。","大丈夫です。よろしくお願いします。"]
+      },
+      quiz:[
+        ["「짐을 맡아주실 수 있나요?」의 자연스러운 일본어는?",["荷物を預かっていただけますか。","荷物を捨ててください。","荷物はどこにありますか。"],0],
+        ["「면세 절차는 어디서 할 수 있나요?」는?",["免税の手続きはどこでできますか。","領収書はいりません。","現金で払います。"],0]
+      ]
+    },
+    adv:{
+      title:"ネイティブのように伝える上級日本語 (고급)",sub:"정중한 클레임 해결, 문화 토론, 경어 마스터",
+      weeks:[
+        ["격식 있는 첫인상과 교류","존경어·겸양어를 활용한 세련된 자기소개"],["정중한 항의와 문제 해결","예약 누락·청구 오류에 대해 기분 상하지 않게 항의하기"],
+        ["긴급 상황과 분실 신고","경찰서 유실물 신고, 여행자 보험 서류 발급 요청"],["일본의 사회·문화 심층 대화","전통과 현대, 지역 특색에 대해 깊이 있는 의견 나누기"],
+        ["쿠션어와 완곡한 거절","'恐れ入りますが', 'せっかくですが' 등 배려 표현"],["교통 마비·기상 악화 대처","신칸센 운휴 시 환불 및 대체 경로 협상"],
+        ["예술·건축·미식 비평","전시와 요리의 디테일을 섬세한 어휘로 감상평 말하기"],["계약 및 약관 세부 확인","렌터카 보험 면책 조항, 취소 수수료 규정 따지기"],
+        ["설득력 있는 경험담 말하기","기승전결을 갖춘 에피소드와 관용구 활용"],["유머와 미묘한 뉘앙스 파악","일본어 특유의 함축적 표현과 맞장구(아이즈치)"],
+        ["지역 장인·문화 체험","전통 공예 및 역사 해설 질의응답"],["고급 종합 시뮬레이션","위기 협상부터 심층 문화 교류까지"]
+      ],
+      phrases:[
+        ["恐れ入りますが、請求内容に誤りがあるようなのですが。","송구스럽지만, 청구 내용에 오류가 있는 것 같습니다만."],
+        ["せっかくのご提案ですが、今回は見送らせていただきます。","모처럼의 제안이지만, 이번에는 보류하도록 하겠습니다."],
+        ["保険の請求に必要なため、明細付きの領収書を発行していただけますか。","보험 청구에 필요하므로 상세 내역이 적힌 영수증을 발급해 주실 수 있나요?"]
+      ],
+      scenarios:[
+        ["청구 오류 및 클레임 조율",["お待たせいたしました。フロントでございます。","大変申し訳ございません。すぐにお調べいたします。","システムの不具合で二重に請求されておりました。お詫び申し上げます。","差額はすぐにご返金いたしますので、どうぞご安心くださいませ。"]]
+      ],
+      models:{
+        "0":["恐れ入りますが、先ほどチェックアウトした際の請求内容に誤りがあるようなのですが。","利用していないミニバーの料金が含まれているようです。","ご確認ありがとうございます。助かります。","丁寧にご対応いただきありがとうございました。"]
+      },
+      quiz:[
+        ["상대방의 제안을 정중하게 거절할 때 쓰는 고급 표현은?",["せっかくのご提案ですが、今回は見送らせていただきます。","それは絶対に嫌です。","今すぐやめてください。"],0],
+        ["'상세 내역이 적힌 영수증'을 뜻하는 일본어는?",["明細付きの領収書","白紙の紙","割引クーポン"],0]
+      ]
+    }
+  },
+  zh:{
+    beg:{
+      title:"여행에서 바로 쓰는 중국어 (초급)",sub:"하루 30분, 성조와 핵심 패턴으로 시작하는 실전 중국어 회화",
+      weeks:[
+        ["여행 준비와 기본 인사","인사(你好), 감사, 사과, 숫자 익히기"],["공항 체크인","수하물 위탁, 좌석 선택, 탑승구 확인"],
+        ["비행기 안에서","기내식, 물·담요 요청, 간단한 부탁"],["입국 심사","방문 목적(旅游), 체류 기간, 호텔 안내"],
+        ["택시와 지하철 이용","목적지 말하기, 영수증 요청, 방향 묻기"],["호텔 체크인","예약 확인, 조식 시간, 와이파이 비밀번호"],
+        ["식당과 카페 주문","메뉴판 요청, 추천 메뉴, 물과 계산하기"],["쇼핑과 모바일 결제","가격 흥정, 사이즈, 알리페이·위챗페이 결제"],
+        ["관광지와 사진 부탁","입장권 구매, 운영 시간, 사진 촬영 부탁"],["길 잃음과 도움 요청","화장실 위치, 번역기 활용, 도움 구하기"],
+        ["취향과 간단한 대화","음식 취향, 여행 소감, 칭찬 표현"],["종합 실전 롤플레이","공항 도착부터 귀국까지 핵심 대화 복습"]
+      ],
+      phrases:[
+        ["你好，很高兴认识你。(Nǐ hǎo, hěn gāoxìng rènshi nǐ.)","안녕하세요, 만나서 반갑습니다."],
+        ["请问，可以帮我一下吗？(Qǐngwèn, kěyǐ bāng wǒ yíxià ma?)","실례지만, 잠깐 도와주실 수 있나요?"],
+        ["我预订了房间。(Wǒ yùdìng le fángjiān.)","방을 예약했습니다."],
+        ["请问洗手间在哪里？(Qǐngwèn xǐshǒujiān zài nǎlǐ?)","실례지만 화장실이 어디에 있나요?"],
+        ["请给我一杯水。(Qǐng gěi wǒ yì bēi shuǐ.)","물 한 잔 주세요."],
+        ["这个多少钱？(Zhège duōshao qián?)","이것은 얼마인가요?"],
+        ["请说慢一点。(Qǐng shuō màn yìdiǎn.)","조금 천천히 말씀해 주세요."],
+        ["可以用支付宝或微信支付吗？(Kěyǐ yòng Zhīfùbǎo huò Wēixìn zhīfù ma?)","알리페이나 위챗페이로 결제할 수 있나요?"]
+      ],
+      scenarios:[
+        ["공항 체크인",["你好！请问你去哪里？","请给我看一下你的护照。","你想坐靠窗还是靠过道的座位？","登机口在12号，祝你旅途愉快！"]],
+        ["호텔 체크인",["你好，欢迎光临！请问有预订吗？","请告诉我你的名字。","早餐时间是早上七点到十点。","这是你的房卡，祝你入住愉快！"]]
+      ],
+      models:{
+        "0":["你好，我去上海。","好的，这是我的护照。","我想坐靠窗的座位。","好的，谢谢你。再见！"],
+        "1":["你好，我预订了房间。","我叫金民浩。","好的，谢谢你。","谢谢，再见！"]
+      },
+      quiz:[
+        ["'방을 예약했습니다.'에 해당하는 중국어는?",["我预订了房间。","我要去机场。","请给我菜单。"],0],
+        ["'조금 천천히 말씀해 주세요.'는?",["请快一点。","请说慢一点。","我听懂了。"],1],
+        ["'이것은 얼마인가요?'는?",["这个多少钱？","这个是什么？","几点了？"],0]
+      ]
+    },
+    mid:{
+      title:"상황에 유연하게 대처하는 중국어 (중급)",sub:"예약 변경, 요청 사항 전달, 현지인과 자연스러운 스몰토크",
+      weeks:[
+        ["자연스러운 일상 스몰토크","날씨, 여행 일정 소개, 현지인과 가벼운 대화"],["기차표 예매와 환승 대처","고속철도(高铁) 일정 변경, 좌석 업그레이드 문의"],
+        ["호텔 시설 문의 및 트러블 해결","짐 보관, 레이트 체크아웃, 객실 수리 요청"],["중국 로컬 식당 디테일 주문","향신료·고수 빼기(不要香菜), 맵기 조절, 포장 요청"],
+        ["택시·디디추싱(滴滴) 소통","기사님과 탑승 위치 조율, 경로 확인"],["쇼핑 교환·환불 및 택스리펀","영수증 확인, 다른 지점 재고 문의, 세금 환급"],
+        ["관광 투어 예약과 일정 조율","가이드 투어 문의, 취소 규정 확인, 시간 변경"],["병원·약국에서 증상 설명","감기·배탈 증상 말하기, 복용 방법 및 주의사항 확인"],
+        ["취미와 문화 교류 대화","한국 드라마·음식 소개, 중국 지역 문화 묻기"],["전화 예약과 분실물 문의","식당 자리 예약, 호텔에 두고 온 물건 확인"],
+        ["감정과 의견 자연스럽게 표현","만족감·아쉬움 정중하게 전달하고 비교하기"],["중급 종합 시뮬레이션","예약 변경부터 현지인과의 깊이 있는 대화까지"]
+      ],
+      phrases:[
+        ["请问可以延迟退房到下午两点吗？(Qǐngwèn kěyǐ yánchí tuìfáng dào xiàwǔ liǎng diǎn ma?)","혹시 오후 2시까지 레이트 체크아웃이 가능할까요?"],
+        ["我对花生过敏，请不要放花生。(Wǒ duì huāshēng guòmǐn, qǐng búyào fàng huāshēng.)","저는 땅콩 알레르기가 있으니 땅콩을 넣지 말아 주세요."],
+        ["请不要放香菜，也不要太辣。(Qǐng búyào fàng xiāngcài, yě búyào tài là.)","고수는 넣지 말아 주시고, 너무 맵지 않게 해주세요."],
+        ["房间的空调好像坏了，能派人来看看吗？(Fángjiān de kōngtiáo hǎoxiàng huài le, néng pài rén lái kànkan ma?)","방 에어컨이 고장 난 것 같은데, 직원을 보내서 확인해 주실 수 있나요?"]
+      ],
+      scenarios:[
+        ["호텔 객실 및 체크아웃 문의",["您好，前台，请问有什么可以帮您？","非常抱歉给您带来不便，我们马上为您更换房间。","延迟退房到两点没问题，免费为您办理。","请问还有其他需要帮忙的吗？"]]
+      ],
+      models:{
+        "0":["你好，我住408房间，空调好像不制冷了。","太好了，麻烦帮我换一间安静一点的房间。","另外，明天可以延迟退房到下午两点吗？","没有了，非常感谢你的帮助！"]
+      },
+      quiz:[
+        ["'고수를 넣지 말아 주세요.'에 해당하는 중국어는?",["请不要放香菜。","请多放点香菜。","香菜多少钱？"],0],
+        ["'레이트 체크아웃이 가능할까요?'는?",["可以延迟退房吗？","现在几点退房？","我要办理入住。"],0]
+      ]
+    },
+    adv:{
+      title:"원어민처럼 소통하는 심화 중국어 (고급)",sub:"클레임 조율, 문화 토론, 관용구와 격식 표현",
+      weeks:[
+        ["격식 있는 첫인상과 교류","전시회·모임에서의 품격 있는 자기소개"],["정중한 항의와 보상 협상","과다 청구·서비스 미흡에 논리적으로 대처하기"],
+        ["긴급 분실과 공식 서류 처리","파출소(派出所) 분실 신고 및 보험 청구용 증명서 발급"],["중국의 사회·경제·문화 토론","디지털 라이프, 역사 문화, 최신 트렌드 의견 나누기"],
+        ["완곡한 거절과 배려 화법","상대방의 체면(面子)을 세워주면서 거절·조율하기"],["예기치 못한 일정 차질 해결","기상 악화·교통 통제 시 대안 경로 및 환불 협상"],
+        ["예술·건축·미식 깊이 감상하기","전시회와 전통 요리에 대한 섬세한 비평 표현"],["계약 및 약관 세부 조항 확인","렌터카 보험 면책 범위, 위약금 예외 조항 따지기"],
+        ["설득력 있는 스토리텔링과 성어","사자성어(成语)와 관용구를 활용한 생생한 표현"],["유머와 현지 뉘앙스 파악","원어민의 함축적 표현과 재치 있는 응대"],
+        ["지역 역사·전통 심층 탐구","로컬 전문가와의 깊이 있는 대담"],["고급 종합 실전 마스터","위기 협상·문화 교류 통합 시뮬레이션"]
+      ],
+      phrases:[
+        ["不好意思打扰一下，账单上的金额好像有些出入。","실례지만, 청구서 금액에 다소 차이가 있는 것 같습니다."],
+        ["为了申请旅行保险理赔，麻烦帮我开具一份明细发票。","여행자 보험 청구를 위해 항목별 상세 영수증(인보이스)을 발급해 주시기 바랍니다."],
+        ["感谢您的盛情邀请，不过这次行程安排得比较紧，恐怕难以成行。","따뜻한 초대에 감사드리지만, 이번 일정이 다소 촉박하여 함께하기 어려울 것 같습니다."]
+      ],
+      scenarios:[
+        ["청구 오류 및 보상 협상",["您好，请问有什么可以帮您处理的？","非常抱歉，我马上为您核对一下消费记录。","确实是系统重复扣款了，给您添麻烦了，我们深表歉意。","多收的费用会原路退回，另外赠送您一份早餐券作为补偿，您看可以吗？"]]
+      ],
+      models:{
+        "0":["你好，不好意思打扰一下，我核对账单时发现多了一笔我并未消费的金额。","麻烦你帮我仔细查一下，因为我今天就要赶飞机了。","理解，只要能尽快处理好就行。","非常感谢你们高效且诚恳的处理方式，这样完全可以。"]
+      },
+      quiz:[
+        ["'청구서 금액에 다소 차이가 있는 것 같습니다.'를 완곡하게 표현한 문장은?",["账单上的金额好像有些出入。","你们算错了，快退钱！","我不付这笔钱。"],0],
+        ["'여행자 보험 청구'를 뜻하는 중국어 표현은?",["旅行保险理赔","免费旅游券","酒店预订确认"],0]
+      ]
+    }
+  }
 },
-ja:{
-title:"旅行でそのまま使える日本語",sub:"1日30分、初級から始める実践旅行会話",lang:"ja-JP",
-weeks:[
-["旅行の準備と基本のあいさつ","あいさつ、自己紹介、数字、時間"],
-["空港でのチェックイン","荷物、座席、搭乗券、保安検査"],
-["飛行機の中で","機内食、水・毛布のお願い"],
-["入国審査","旅行の目的、滞在期間、ホテル"],
-["交通と道案内","タクシー、電車、乗り換え、道"],
-["ホテルのチェックイン","予約確認、朝食、Wi-Fi"],
-["レストランとカフェ","注文、おすすめ、会計"],
-["買い物と支払い","値段、サイズ、返品、カード"],
-["観光と写真","チケット、営業時間、写真のお願い"],
-["トラブルへの対応","紛失、予約の問題、助けを求める"],
-["自然な会話","好み、予定、簡単な感想"],
-["旅行の総合練習","空港から帰国までのロールプレイ"]],
-phrases:[
-["こんにちは。","안녕하세요."],["ありがとうございます。","감사합니다."],["手伝っていただけますか。","도와주시겠어요?"],["駅はどこですか。","역은 어디인가요?"],["予約しています。","예약했습니다."],["お水をいただけますか。","물을 주시겠어요?"],["これはいくらですか。","이것은 얼마인가요?"],["もう少しゆっくり話してください。","조금 더 천천히 말씀해 주세요."],["カードで払えますか。","카드로 결제할 수 있나요?"],["写真を撮っていただけますか。","사진을 찍어주시겠어요?"],["道に迷いました。","길을 잃었습니다."],["助けてくれてありがとうございます。","도와주셔서 감사합니다."]],
-scenarios:[
-["空港",["こんにちは。どちらまで行かれますか。","パスポートを見せていただけますか。","窓側と通路側、どちらがよろしいですか。","搭乗口は12番です。よい旅を！"]],
-["ホテル",["いらっしゃいませ。ご予約はございますか。","お名前をお願いします。","朝食は7時から10時までです。","こちらがお部屋の鍵です。ごゆっくりどうぞ。"]],
-["レストラン",["いらっしゃいませ。何名様ですか。","ご注文はお決まりですか。","お飲み物はいかがですか。","お料理はいかがでしたか。"]],
-["買い物",["いらっしゃいませ。何かお探しですか。","サイズはいかがなさいますか。","ご試着なさいますか。","お会計はあちらです。"]]],
-quiz:[
-["「예약했습니다。」にあたる表現は？",["予約しています。","駅に行きます。","水をください。"],0],
-["「천천히 말해 주세요。」は？",["早く来てください。","もう少しゆっくり話してください。","もう帰ります。"],1],
-["「카드로 결제할 수 있나요？」は？",["カードで払えますか。","カードはどこですか。","現金があります。"],0],
-["「이것은 얼마인가요？」は？",["これは何ですか。","これはいくらですか。","これは誰ですか。"],1],
-["「도와주시겠어요？」は？",["手伝っていただけますか。","見てもいいですか。","待ってください。"],0]]
+biz:{
+  en:{
+    beg:{
+      title:"실무에서 바로 쓰는 비즈니스 영어 (초급)",sub:"첫인사, 명함 교환, 전화 응대, 기본 일정 확인 마스터",
+      weeks:[
+        ["비즈니스 인사와 자기소개","소속 부서, 직책 소개, 첫 만남 스몰토크"],["명함 교환과 연락처 확인","이메일·전화번호 주고받기, 감사 인사"],
+        ["전화 응대 기본","담당자 연결, 부재중 메시지 남기기"],["일정 확인과 약속 잡기","미팅 시간·장소 확인, 간단한 일정 변경"],
+        ["방문객 맞이하기","로비 안내, 회의실 에스코트, 음료 권하기"],["사내 메신저·이메일 핵심","요청, 확인, 회신 감사 표현 익히기"],
+        ["간단한 업무 진행 보고","현재 상태 공유, 마감 기한 확인"],["회의 참석 기초 표현","자료 배포 확인, 간단한 동의·질문하기"],
+        ["출장 및 비즈니스 식사","접대 식당 안내, 가벼운 식사 자리 대화"],["요청과 부탁의 공손한 표현","자료 요청, 검토 부탁, 도움 청하기"],
+        ["사과와 양해 구하기","지연 안내, 실수 사과, 빠른 조치 약속"],["초급 비즈니스 종합 롤플레이","방문객 응대부터 기본 미팅까지"]
+      ],
+      phrases:[
+        ["Nice to meet you. I'm Minho Kim from the Marketing Team.","만나서 반갑습니다. 마케팅팀의 김민호입니다."],
+        ["Here is my business card. Please feel free to reach out anytime.","제 명함입니다. 언제든 편하게 연락해 주세요."],
+        ["Could you put me through to Mr. Smith, please?","스미스 씨 좀 연결해 주시겠어요?"],
+        ["I'm calling to confirm our meeting scheduled for tomorrow at 2 p.m.","내일 오후 2시로 예정된 미팅을 확인하려고 전화드렸습니다."],
+        ["Could you please send me the file by the end of the day?","오늘 업무 마감 전까지 그 파일을 보내주실 수 있나요?"],
+        ["Thank you for your prompt reply.","신속한 회신에 감사드립니다."],
+        ["I'm sorry for the delay in getting back to you.","회신이 늦어져 죄송합니다."],
+        ["Let me double-check the schedule and get back to you.","일정을 다시 한번 확인하고 연락드리겠습니다."]
+      ],
+      scenarios:[
+        ["첫 만남 및 명함 교환",["Hello, welcome to our office. You must be Mr. Kim.","It's a pleasure to meet you too. Here is my card.","How was your flight to New York?","Shall we head to the conference room?"]],
+        ["전화 응대 및 일정 확인",["Good morning, ABC Corp. How may I help you?","I'm sorry, Ms. Lee is in a meeting right now. May I take a message?","Sure, could you spell your last name for me, please?","Got it. I'll make sure she gets the message as soon as she's out."]],
+        ["업무 자료 요청",["Hi, do you have a minute to talk about the project?","Sure, what do you need?","No problem. When do you need it by?","I'll email it to you right after lunch."]]
+      ],
+      models:{
+        "0":["Yes, I'm Minho Kim. Nice to meet you.","Thank you. Here is my business card as well.","It was very smooth, thank you.","Yes, lead the way."],
+        "1":["Hi, this is Minho Kim. Could I speak with Ms. Lee, please?","Yes, please let her know I called to confirm tomorrow's meeting.","It's K-I-M, Kim.","Thank you very much for your help."],
+        "2":["Yes, I'd like to review the latest sales report.","Could you send me the updated slides?","By 3 p.m. today, if possible.","That works great. Thanks!"]
+      },
+      quiz:[
+        ["'스미스 씨 좀 연결해 주시겠어요?'에 해당하는 비즈니스 전화 표현은?",["Could you put me through to Mr. Smith, please?","Where is Mr. Smith sitting?","Tell Mr. Smith to go home."],0],
+        ["'오늘 업무 마감 전까지'를 뜻하는 비즈니스 관용구는?",["by the end of the day","at the start of last week","in the middle of nowhere"],0],
+        ["'신속한 회신에 감사드립니다.'는?",["Thank you for your prompt reply.","Why did you reply so fast?","Please don't reply again."],0],
+        ["'일정을 다시 확인하고 연락드리겠습니다.'는?",["Let me double-check the schedule and get back to you.","I forgot the schedule completely.","You check the schedule yourself."],0]
+      ]
+    },
+    mid:{
+      title:"회의와 협업을 주도하는 비즈니스 영어 (중급)",sub:"회의 진행, 프레젠테이션 발표, 프로젝트 조율 및 피드백",
+      weeks:[
+        ["효과적인 회의 시작과 안건 공유","회의 목적 선언, 타임키핑, 발언권 넘기기"],["회의 중 의견 제시와 동의·반대","논리적으로 찬성하기, 정중하게 반론 제기하기"],
+        ["프레젠테이션 오프닝과 구조 안내","청중 집중 유도, 발표 순서 및 핵심 메시지 전달"],["차트·데이터 설명과 강조","증가·감소 추이 묘사, 핵심 수치 강조하기"],
+        ["질의응답(Q&A) 스마트하게 대처하기","질문 확인, 즉답이 어려운 질문 보류하기"],["프로젝트 일정 및 리소스 조율","마감 기한 연장 요청, 우선순위 재조정"],
+        ["업무 피드백 주고받기","건설적인 개선 제안, 긍정적 피드백 전달"],["거래처와 스펙·납기 협의","요구사항 명확화, 납품 일정 조율하기"],
+        ["화상 회의(Online Meeting) 매너","음소거·화면 공유 안내, 연결 상태 확인"],["문제 발생 보고와 대안 제시","이슈 원인 요약 및 해결책 옵션 제안하기"],
+        ["비즈니스 접대 및 네트워킹 심화","업계 트렌드 공유, 파트너십 관계 다지기"],["중급 비즈니스 종합 시뮬레이션","주간 프로젝트 회의 및 클라이언트 발표"]
+      ],
+      phrases:[
+        ["Let's get started. Today's main objective is to finalize the Q3 timeline.","시작하겠습니다. 오늘의 주요 목표는 3분기 일정을 확정하는 것입니다."],
+        ["I see your point, however, we also need to consider the budget constraints.","말씀하신 요지는 이해하지만, 예산 제약도 함께 고려해야 합니다."],
+        ["As you can see from this chart, sales grew by 15% year-over-year.","이 차트에서 보시는 것처럼 매출이 전년 대비 15% 성장했습니다."],
+        ["That's a great question. Let me look into the exact figures and follow up with you.","좋은 질문입니다. 정확한 수치를 확인한 후 별도로 말씀드리겠습니다."],
+        ["Due to unexpected delays, we may need to push the deadline back by two days.","예기치 못한 지연으로 인해 마감일을 이틀 정도 늦춰야 할 것 같습니다."],
+        ["To summarize our key takeaways, we agreed on three action items.","핵심 내용을 요약하자면, 우리는 세 가지 실행 과제에 합의했습니다."]
+      ],
+      scenarios:[
+        ["프로젝트 회의 및 의견 조율",["Thanks everyone for joining. Let's review our current progress.","We're slightly behind schedule on the design phase. Any thoughts?","If we add another designer, it might impact our budget. What do you think?","Agreed. Let's prioritize the core features first and reconvene on Friday."]],
+        ["프레젠테이션 Q&A 대응",["Thank you for the presentation. Could you clarify the projected ROI?","That makes sense. How confident are you in hitting the Q4 target?","What if the supplier delays the shipment?","Appreciate the thorough answer."]]
+      ],
+      models:{
+        "0":["Thank you for having us. Our team has completed the initial research.","I suggest we reallocate some resources to catch up before next week.","I see your point, so let's focus on the high-priority tasks first.","Sounds like a solid plan. I'll send out the updated schedule today."],
+        "1":["Based on our current pipeline, we expect a 20% return within six months.","We're quite confident, provided the product launches on schedule.","We have already secured a backup vendor to mitigate that risk.","Thank you. Please let me know if you have any further questions."]
+      },
+      quiz:[
+        ["'마감일을 이틀 늦추다'에 해당하는 자연스러운 비즈니스 표현은?",["push the deadline back by two days","pull the deadline forward","break the deadline"],0],
+        ["'말씀하신 요지는 이해하지만'으로 정중히 반론을 시작할 때 쓰는 표현은?",["I see your point, however,","You are totally wrong, so","I don't care what you say,"],0],
+        ["'전년 대비 15% 성장했습니다.'에서 '전년 대비'는?",["year-over-year","day-by-day","minute-to-minute"],0]
+      ]
+    },
+    adv:{
+      title:"협상과 리더십을 발휘하는 비즈니스 영어 (고급)",sub:"계약·단가 협상, 위기 및 클레임 관리, 임원진 전략 브리핑",
+      weeks:[
+        ["전략적 파트너십 제안","상호 이익(Win-Win) 가치 제안 및 비전 제시"],["가격 및 계약 조건 협상","단가 인하 방어, 지불 조건(Payment Terms) 조율"],
+        ["교착 상태 타개와 절충안 도출","양보 조건 교환(Trade-off), 대안 패키지 제안"],["클레임 및 심각한 납기 지연 대응","책임 인정, 신속한 보상안 및 재발 방지책 제시"],
+        ["임원진 보고(Executive Briefing)","핵심 결론 선제시(BLUF), 리스크 및 의사결정 요청"],["위기 관리 및 언론·대외 커뮤니케이션","민감한 사안에 대한 신중하고 명확한 입장 표명"],
+        ["인수합병·제휴 실사(Due Diligence) 질의","재무·법무 리스크 점검, 핵심 조건 명확화"],["글로벌 팀 리딩과 갈등 중재","문화적 차이를 고려한 의견 조율 및 동기 부여"],
+        ["계약서 독소 조항 검토 및 수정 요청","면책 조항, 위약금, 지식재산권 귀속 협상"],["고난도 설득과 반론 제압","데이터와 사례를 결합한 논리적 설득 화법"],
+        ["업계 컨퍼런스 패널 토론","산업 전망 분석, 날카로운 질문에 품격 있게 응수"],["고급 비즈니스 종합 마스터","글로벌 계약 체결 및 위기 협상 시뮬레이션"]
+      ],
+      phrases:[
+        ["While we value our long-term partnership, we cannot absorb a 10% cost increase at this stage.","장기적인 파트너십을 소중히 여기지만, 현 단계에서 10%의 비용 인상을 감수하기는 어렵습니다."],
+        ["If you can commit to a higher minimum order volume, we'd be open to revisiting the unit price.","최소 주문 물량을 늘려주신다면, 단가를 재검토할 의향이 있습니다."],
+        ["To cut to the chase, we need executive sign-off by Friday to stay on track.","핵심만 말씀드리자면, 일정을 맞추기 위해 금요일까지 경영진 승인이 필요합니다."],
+        ["We take full accountability for the oversight and have implemented safeguards to prevent a recurrence.","이번 실수에 대해 전적인 책임을 통감하며, 재발 방지를 위한 안전장치를 마련했습니다."]
+      ],
+      scenarios:[
+        ["단가 및 계약 조건 협상",["We appreciate your proposal, though your quoted price is 15% above our target budget.","Our pricing reflects the premium quality and dedicated support included.","If we sign a two-year exclusivity agreement, what kind of discount could you offer?","That brings us much closer to an agreement. Let's have our legal teams review the draft."]],
+        ["납기 지연 위기 대응",["To be frank, this shipment delay puts our entire product launch at risk.","What concrete steps are you taking to expedite the remaining units?","Who will cover the additional air-freight charges?","We expect daily status updates until the goods arrive at our warehouse."]]
+      ],
+      models:{
+        "0":["I understand your budget constraints. Let's explore how we can structure the terms to make it work.","In addition, our SLA guarantees a 99.9% uptime, which lowers your operational risk.","For a two-year commitment, we could offer an 8% volume discount and waive the setup fee.","Agreed. I'll send over the revised term sheet this afternoon."],
+        "1":["I completely understand, and we take full responsibility. Protecting your launch date is our top priority.","We've added an extra production shift and will send the first batch by air to meet your launch.","We will cover the additional air-freight charges, since the delay was on our side.","Absolutely. You'll receive a status report every morning until the shipment arrives."]
+      },
+      quiz:[
+        ["협상에서 '핵심만 말씀드리자면'을 뜻하는 고급 관용 표현은?",["To cut to the chase,","To beat around the bush,","To call it a day,"],0],
+        ["'재발 방지를 위한 안전장치를 마련했습니다.'는?",["We have implemented safeguards to prevent a recurrence.","We hope it never happens again by luck.","It wasn't our fault anyway."],0]
+      ]
+    }
+  },
+  ja:{
+    beg:{
+      title:"職場でそのまま使えるビジネス日本語 (초급)",sub:"비즈니스 인사, 명함 교환, 전화 응대, 기본 보고·연락·상담(호렌소)",
+      weeks:[
+        ["비즈니스 인사와 기본 매너","상황별 인사(お疲れ様です), 표정과 자세"],["자기소개와 명함 교환","소속·이름 밝히기, 명함 주고받는 예절"],
+        ["사내 기본 용어와 호칭","부서명, 직책 호칭, 사내·사외 구분"],["전화 받기와 걸기 기초","회사명 밝히기, 담당자 연결 및 메모 남기기"],
+        ["일정 확인과 약속 잡기","날짜·시간 표현, 방문 일정 확인"],["방문객 응대와 안내","응접실 안내, 차 대접, 배웅 인사"],
+        ["호렌소(보고·연락·상담) 기초","업무 완료 보고, 간단한 진행 상황 전달"],["비즈니스 이메일 기본 형식","제목, 수신인, 첫인사(いつもお世話になっております)"],
+        ["부탁과 거절의 기본 표현","쿠션어 기초, 정중하게 요청하기"],["사과와 감사 표현","실수 사과, 도움에 대한 감사 인사"],
+        ["회식 및 사내 커뮤니케이션","건배 인사, 가벼운 안부 대화"],["초급 비즈니스 종합 롤플레이","전화 응대부터 방문객 맞이까지"]
+      ],
+      phrases:[
+        ["いつもお世話になっております。","항상 신세 많이 지고 있습니다. (비즈니스 기본 인사)"],
+        ["初めまして、マーケティング部のキムと申します。","처음 뵙겠습니다, 마케팅부의 김이라고 합니다."],
+        ["ただいま席を外しております。","지금 잠시 자리를 비웠습니다."],
+        ["折り返しお電話いたします。","다시 전화드리겠습니다."],
+        ["ご確認のほど、よろしくお願いいたします。","확인 부탁드립니다."],
+        ["お忙しいところ恐れ入りますが、少々よろしいでしょうか。","바쁘신 와중에 죄송하지만, 잠깐 시간 괜찮으실까요?"],
+        ["ご迷惑をおかけして、大変申し訳ございません。","폐를 끼쳐 대단히 죄송합니다."],
+        ["先ほどメールをお送りいたしました。","방금 이메일을 보내드렸습니다."]
+      ],
+      scenarios:[
+        ["첫 방문 및 명함 교환",["いらっしゃいませ。お約束のお名前をお伺いできますか。","お待ちしておりました。応接室へご案内いたします。","申し遅れました、営業部の佐藤と申します。頂戴いたします。","本日はお越しいただきありがとうございます。"]],
+        ["비즈니스 전화 응대",["お電話ありがとうございます。株式会社ABCでございます。","恐れ入りますが、田中はただいま別の電話に出ております。","かしこまりました。お名前とお電話番号をお伺いできますか。","復唱いたします。090-1234-5678のキム様ですね。伝えます。"]]
+      ],
+      models:{
+        "0":["14時にお約束しております、ABC商事のキムと申します。","ありがとうございます。よろしくお願いいたします。","キムと申します。よろしくお願いいたします。","こちらこそ、お時間をいただきありがとうございます。"],
+        "1":["お世話になっております。XYZ社のキムと申します。田中様はいらっしゃいますか。","では、折り返しお電話をいただけますでしょうか。","キムと申します。番号は090-1234-5678です。","よろしくお願いいたします。失礼いたします。"]
+      },
+      quiz:[
+        ["일본 비즈니스 이메일이나 전화의 첫인사로 가장 표준적인 표현은?",["いつもお世話になっております。","元気ですか。","久しぶりですね。"],0],
+        ["담당자가 자리에 없을 때 쓰는 표현은?",["ただいま席を外しております。","もう家に帰りました。","どこにいるか知りません。"],0],
+        ["'확인 부탁드립니다.'의 비즈니스 일본어는?",["ご確認のほど、よろしくお願いいたします。","早く見てください。","確認しろ。"],0]
+      ]
+    },
+    mid:{
+      title:"会議と交渉を円滑に進めるビジネス日本語 (중급)",sub:"회의 진행, 프레젠테이션, 일정 조율, 경어(존경어·겸양어) 실전",
+      weeks:[
+        ["존경어와 겸양어 실전 구분","상대방 동작 높이기 vs 자신의 동작 낮추기"],["회의 진행과 의견 제시","안건 공유, 논리적 찬성 및 완곡한 반론"],
+        ["프레젠테이션 구성과 발표","도입부, 자료 설명, 핵심 포인트 강조"],["질의응답(Q&A) 스마트 대응","질문 의도 확인, 추후 답변 안내"],
+        ["납기 및 일정 조율","일정 변경 요청, 대안 제시 및 합의 도출"],["업무 피드백과 개선 제안","상대방 기분을 배려한 수정 요청"],
+        ["거래처와 조건 협의","견적 확인, 사양 조율, 추가 요청 대응"],["클레임 초기 대응과 상황 파악","고객 불만 경청, 사실 확인 및 사과"],
+        ["온라인 화상 회의 실무","화면 공유, 음성 확인, 채팅 활용 표현"],["비즈니스 접대와 식사 매너","상석 안내, 거래처와 깊이 있는 대화"],
+        ["트러블 발생 보고와 대책","문제 원인 간결 보고 및 해결책 제안"],["중급 비즈니스 종합 롤플레이","회의 주재부터 거래처 일정 조율까지"]
+      ],
+      phrases:[
+        ["それでは、定刻になりましたので会議を始めさせていただきます。","그럼 정각이 되었으므로 회의를 시작하겠습니다."],
+        ["ご意見はよく分かりますが、コスト面での検討も必要かと存じます。","의견은 잘 알겠습니다만, 비용 측면의 검토도 필요하다고 생각합니다."],
+        ["お手元の資料の3ページをご覧いただけますでしょうか。","가지고 계신 자료의 3페이지를 봐주시겠습니까?"],
+        ["大変恐縮ですが、納期を2日ほど延ばしていただくことは可能でしょうか。","대단히 죄송합니다만, 납기를 이틀 정도 늦춰주시는 것이 가능할까요?"],
+        ["本日の会議の要点をまとめさせていただきます。","오늘 회의의 요점을 정리하겠습니다."]
+      ],
+      scenarios:[
+        ["거래처 납기 조율",["お忙しいところ、お時間をいただきありがとうございます。","実は、部品の調達に遅れが出ておりまして、ご相談がございます。","なるほど、いつ頃までであれば納品可能でしょうか。","承知いたしました。社内で検討し、本日中に回答いたします。"]]
+      ],
+      models:{
+        "0":["こちらこそ、いつもお世話になっております。","大変恐縮ですが、当初の予定より3日ほど納期を延ばしていただくことは可能でしょうか。","来週の水曜日までには確実にお届けできます。","ありがとうございます。よろしくお願いいたします。"]
+      },
+      quiz:[
+        ["'그럼 정각이 되었으므로 회의를 시작하겠습니다.'의 올바른 경어 표현은?",["それでは、定刻になりましたので会議を始めさせていただきます。","時間だから会議を始めるよ。","今すぐ会議をやります。"],0],
+        ["'납기를 이틀 정도 늦춰주시는 것이 가능할까요?'는?",["納期を2日ほど延ばしていただくことは可能でしょうか。","納期を勝手に遅らせます。","2日後に来てください。"],0]
+      ]
+    },
+    adv:{
+      title:"経営層・取引先と渡り合う上級ビジネス日本語 (고급)",sub:"단가·계약 협상, 중대 클레임 수습, 임원 보고 및 고난도 경어",
+      weeks:[
+        ["전략적 파트너십과 신규 제안","상호 윈윈(Win-Win) 가치 제안 및 비전 공유"],["단가 및 계약 조건 협상","가격 인하 방어, 거래 조건 절충안 제시"],
+        ["중대 클레임 및 위기 수습","책임 인정, 신속한 보상안 및 재발 방지책 보고"],["임원 보고(エグゼクティブ報告)","결론 우선 보고, 리스크 분석 및 의사결정 요청"],
+        ["최고급 쿠션어와 완곡한 거절","상대방 체면을 세워주며 단호하게 거절하기"],["계약서 조항 검토 및 수정 협의","면책 조항, 위약금, 비밀유지계약(NDA) 조율"],
+        ["교착 상태 타개 화법","양보 조건 교환 및 제3의 대안 도출"],["업계 심포지엄·패널 토론","시장 동향 분석 및 날카로운 질문 응대"],
+        ["사내 갈등 중재와 리더십","부서 간 이해관계 조율 및 합의 이끌어내기"],["고난도 설득과 데이터 프레젠테이션","수치 기반 논리 전개로 경영진 설득하기"],
+        ["비즈니스 관용구와 격식 문어체","공문서·기안서 수준의 세련된 구어 활용"],["고급 비즈니스 종합 마스터","글로벌 계약 협상 및 위기 대응 시뮬레이션"]
+      ],
+      phrases:[
+        ["長年のお付き合いではございますが、現行の価格を維持するのは厳しい状況です。","오랜 거래 관계이긴 합니다만, 현행 가격을 유지하기는 어려운 상황입니다."],
+        ["発注量を増やしていただけるのであれば、単価の再検討も前向きに協議いたします。","발주량을 늘려주신다면, 단가 재검토도 긍정적으로 협의하겠습니다."],
+        ["今回の不手際につきましては、弊社に全責任がございます。深くお詫び申し上げます。","이번 실수에 대해서는 당사에 전적인 책임이 있습니다. 깊이 사죄드립니다."],
+        ["結論から申し上げますと、来月中のプロジェクト立ち上げは十分に可能です。","결론부터 말씀드리자면, 다음 달 중 프로젝트 출범은 충분히 가능합니다."]
+      ],
+      scenarios:[
+        ["단가 인상 협상",["本日は価格改定の件でお時間をいただきました。","原材料費の高騰により、どうしても5%の値上げをお願いせざるを得ません。","正直なところ、弊社としても予算の確保が難しい状況です。","ご提案ありがとうございます。その条件であれば前向きに検討できます。"]]
+      ],
+      models:{
+        "0":["お忙しいところお時間をいただき、誠にありがとうございます。","企業努力を重ねてまいりましたが、来期より5%の価格改定をお願いしたく存じます。","承知いたしました。年間契約を結んでいただける場合、従来の価格を据え置く形で調整いたします。","よろしくお願いいたします。"]
+      },
+      quiz:[
+        ["'결론부터 말씀드리자면'을 뜻하는 비즈니스 보고 필수 표현은?",["結論から申し上げますと、","適当に言うと、","最後に話すけど、"],0],
+        ["'이번 실수에 대해서는 당사에 전적인 책임이 있습니다.'는?",["今回の不手際につきましては、弊社に全責任がございます。","うちのせいではありません。","ちょっと間違えただけです。"],0]
+      ]
+    }
+  },
+  zh:{
+    beg:{
+      title:"실무에서 바로 쓰는 비즈니스 중국어 (초급)",sub:"비즈니스 인사, 명함 교환, 전화 응대, 기본 일정 확인 마스터",
+      weeks:[
+        ["비즈니스 인사와 첫 만남","존칭(您好), 성함·직책 소개, 반가움 표현"],["명함 교환과 연락처 주고받기","명함 건네기(请多关照), 위챗(微信) 친구 추가"],
+        ["전화 응대 기본","회사명 밝히기, 담당자 연결, 메모 남기기"],["미팅 일정 확인과 약속 잡기","날짜·시간 조율, 방문 장소 안내"],
+        ["방문객 영접과 안내","회의실 안내, 차 권하기, 배웅 인사"],["위챗·이메일 기본 업무 표현","파일 전송 확인, 빠른 회신 감사 인사"],
+        ["업무 진행 상황 간단 보고","작업 완료 안내, 마감 시간 확인"],["회의 참석 기초 표현","자료 확인, 간단한 동의 및 질문하기"],
+        ["비즈니스 식사와 접대 기초","자리 안내, 건배(干杯), 음식 권하기"],["정중한 요청과 부탁","검토 부탁, 자료 요청, 도움 청하기"],
+        ["사과와 양해 구하기","지연 사과, 실수 양해 구하기"],["초급 비즈니스 종합 롤플레이","명함 교환부터 기본 미팅 일정 확인까지"]
+      ],
+      phrases:[
+        ["您好，久仰大名。我是市场部的金民浩。(Nín hǎo, jiǔyǎng dàmíng. Wǒ shì shìchǎngbù de Jīn Mínhào.)","안녕하세요, 말씀 많이 들었습니다. 마케팅부의 김민호입니다."],
+        ["这是我的名片，请多多关照。(Zhè shì wǒ de míngpiàn, qǐng duōduō guānzhào.)","제 명함입니다, 잘 부탁드립니다."],
+        ["方便加一下您的微信吗？(Fāngbiàn jiā yíxià nín de Wēixìn ma?)","실례지만 위챗(WeChat) 친구 추가해도 될까요?"],
+        ["请问王经理在吗？我想找他。(Qǐngwèn Wáng jīnglǐ zài ma? Wǒ xiǎng zhǎo tā.)","실례지만 왕 매니저님 계신가요? 통화하고 싶습니다."],
+        ["我想确认一下明天下午两点的会议。(Wǒ xiǎng quèrèn yíxià míngtiān xiàwǔ liǎng diǎn de huìyì.)","내일 오후 2시 회의를 확인하려고 합니다."],
+        ["麻烦您今天下班前把资料发给我。(Máfan nín jīntiān xiàbān qián bǎ zīliào fā gěi wǒ.)","번거로우시겠지만 오늘 퇴근 전까지 자료를 보내주세요."],
+        ["不好意思让您久等了。(Bù hǎoyìsi ràng nín jiǔděng le.)","오래 기다리게 해드려 죄송합니다."],
+        ["感谢您的及时回复。(Gǎnxiè nín de jíshí huífù.)","신속한 회신에 감사드립니다."]
+      ],
+      scenarios:[
+        ["첫 만남 및 명함 교환",["您好！欢迎来到我们公司，您是金先生吧？","幸会幸会！这是我的名片，请多关照。","一路辛苦了，我们去会议室聊吧。","请坐，请问您喝茶还是喝咖啡？"]],
+        ["비즈니스 전화 응대",["您好，这里是ABC公司，请问哪位？","不好意思，李经理正在开会，需要帮您转达吗？","好的，请留下您的姓名和电话号码。","记下了，会议结束后我马上让他给您回电。"]]
+      ],
+      models:{
+        "0":["您好，我是ABC公司的金民浩，很高兴见到您。","谢谢，这是我的名片，请多多关照。","不辛苦，好的，请带路。","给我一杯绿茶就可以了，谢谢。"],
+        "1":["您好，我是XYZ公司的金民浩，请问李经理在吗？","好的，麻烦转告他我来电确认明天的会议时间。","我姓金，电话是138-0000-1234。","非常感谢，再见。"]
+      },
+      quiz:[
+        ["'제 명함입니다, 잘 부탁드립니다.'에 해당하는 중국어는?",["这是我的名片，请多多关照。","这是我的护照。","我不需要名片。"],0],
+        ["'위챗 친구 추가해도 될까요?'를 정중하게 묻는 표현은?",["方便加一下您的微信吗？","把你的手机给我。","我没有微信。"],0],
+        ["'오래 기다리게 해드려 죄송합니다.'는?",["不好意思让您久等了。","你来得太早了。","我不想等了。"],0]
+      ]
+    },
+    mid:{
+      title:"회의와 협업을 주도하는 비즈니스 중국어 (중급)",sub:"회의 진행, 프레젠테이션, 납기 조율 및 파트너십 소통",
+      weeks:[
+        ["회의 시작과 안건 안내","회의 목적 선언, 시간 배분, 발언 유도"],["회의 중 의견 제시와 토론","논리적 찬성, 상대방 체면을 지키는 반론"],
+        ["프레젠테이션 도입과 구조 설명","청중 집중 유도, 발표 순서 및 핵심 요약"],["데이터와 차트 분석 발표","성장률·점유율 설명, 핵심 수치 강조"],
+        ["질의응답(Q&A) 스마트 대응","질문 요지 확인, 추후 확인 후 회신 약속"],["프로젝트 일정 및 납기 조율","마감 기한 조정 요청, 우선순위 협의"],
+        ["업무 피드백과 수정 요청","건설적 개선안 제시, 긍정적 평가 전달"],["거래처와 제품 스펙·견적 협의","요구사항 명확화, 견적 조건 확인"],
+        ["온라인 화상 회의 실무","화면 공유, 마이크·네트워크 상태 점검"],["문제 발생 보고와 해결책 제시","이슈 원인 분석 및 대안 옵션 제안"],
+        ["비즈니스 만찬과 관계 구축(关系)","술자리 예절, 업계 트렌드 및 문화 대화"],["중급 비즈니스 종합 롤플레이","프로젝트 주간 회의 및 거래처 협상"]
+      ],
+      phrases:[
+        ["时间差不多了，我们现在开始今天的会议吧。(Shíjiān chàbuduō le, wǒmen xiànzài kāishǐ jīntiān de huìyì ba.)","시간이 다 되었으니, 이제 오늘 회의를 시작하겠습니다."],
+        ["我非常理解您的想法，不过我们也需要考虑预算的限制。(Wǒ fēicháng lǐjiě nín de xiǎngfǎ, búguò wǒmen yě xūyào kǎolǜ yùsuàn de xiànzhì.)","말씀하신 생각은 충분히 이해하지만, 예산 제한도 고려해야 합니다."],
+        ["从这张图表中可以看出，今年的销售额同比增长了20%。(Cóng zhè zhāng túbiǎo zhōng kěyǐ kànchū, jīnnián de xiāoshòu'é tóngbǐ zēngzhǎng le 20%.)","이 도표에서 보시다시피, 올해 매출액이 전년 동기 대비 20% 증가했습니다."],
+        ["由于供应链延迟，交货期可能需要推迟三天。(Yóuyú gōngyìngliàn yánchí, jiāohuòqī kěnéng xūyào tuīchí sān tiān.)","공급망 지연으로 인해 납기일을 3일 정도 늦춰야 할 것 같습니다."],
+        ["我来总结一下今天会议达成的几个共识。(Wǒ lái zǒngjié yíxià jīntiān huìyì dáchéng de jǐ ge gòngshí.)","오늘 회의에서 도출된 몇 가지 합의 사항을 요약해 보겠습니다."]
+      ],
+      scenarios:[
+        ["납기 일정 조율 회의",["感谢大家参加今天的项目进度会。","目前由于原材料短缺，交货时间可能会受到影响。","如果推迟三天，对你们的上市计划影响大吗？","好的，那我们就按这个新时间表来推进。"]]
+      ],
+      models:{
+        "0":["谢谢主持人，我们团队已经完成了前期的准备工作。","理解目前的困难，请问大概需要推迟几天？","三天的话还在可控范围内，我们可以配合调整。","没问题，我今天就把更新后的排期表发给大家。"]
+      },
+      quiz:[
+        ["'전년 동기 대비 20% 증가했습니다.'에서 '전년 동기 대비'는?",["同比增长","环比下降","保持不变"],0],
+        ["'납기일을 3일 정도 늦춰야 할 것 같습니다.'는?",["交货期可能需要推迟三天。","交货期提前了三天。","我们取消交货了。"],0]
+      ]
+    },
+    adv:{
+      title:"협상과 리더십을 발휘하는 비즈니스 중국어 (고급)",sub:"단가·계약 협상, 위기 및 클레임 대응, 경영진 전략 브리핑",
+      weeks:[
+        ["전략적 파트너십 제안","상호 호혜(互利共赢) 가치 제안 및 비전 공유"],["단가 및 결제 조건 협상","단가 인하 방어, 결제 주기(账期) 조율"],
+        ["교착 상태 타개와 절충안 제시","조건 교환(让步), 패키지 대안 협상"],["중대 클레임 및 납기 사고 수습","책임 인정, 보상안 제시 및 재발 방지 약속"],
+        ["경영진 전략 보고","핵심 결론 선제시, 리스크 분석 및 의사결정 요청"],["위기 관리 및 대외 공식 입장 표명","민감한 이슈에 대한 신중하고 논리적인 대응"],
+        ["계약서 핵심 조항 검토 및 수정","위약금, 지식재산권, 비밀유지 조항 협상"],["글로벌 팀 리딩과 이해관계 조율","부서 간 갈등 중재 및 목표 정렬"],
+        ["산업 컨퍼런스 및 포럼 발표","시장 트렌드 통찰 제시 및 날카로운 Q&A 응대"],["고난도 설득과 사자성어 활용","비즈니스 성어(成语)로 설득력과 품격 높이기"],
+        ["중국 비즈니스 문화와 꽌시(关系) 심화","체면(面子)과 신뢰를 바탕으로 한 장기 협상술"],["고급 비즈니스 종합 마스터","글로벌 계약 체결 및 위기 협상 시뮬레이션"]
+      ],
+      phrases:[
+        ["虽然我们非常重视双方的长期合作，但目前确实难以承受10%的成本上涨。","쌍방의 장기적인 협력을 매우 중시하지만, 현재로서는 10%의 원가 상승을 감당하기 어렵습니다."],
+        ["如果贵公司能提高最低订购量，我们可以重新商议单价。","귀사에서 최소 주문 물량을 늘려주신다면, 단가를 다시 협의할 수 있습니다."],
+        ["这次工作上的疏忽我们负全责，已经采取措施防止类似情况再次发生。","이번 업무상 실수에 대해 저희가 전적인 책임을 지며, 유사한 일이 재발하지 않도록 조치를 취했습니다."],
+        ["长话短说，为了按时推进项目，我们需要在周五前获得高层批准。","요점만 말씀드리자면, 프로젝트를 제때 추진하기 위해 금요일 전까지 경영진 승인이 필요합니다."]
+      ],
+      scenarios:[
+        ["단가 및 계약 조건 협상",["感谢贵方提供的报价方案，不过价格比我们的目标预算高出15%。","我们的定价包含了全天候的技术支持和优质售后服务。","如果我们签订两年的独家合作协议，贵方能给出多少折扣？","这个方案很有诚意，我们可以安排法务团队开始审阅合同草案了。"]]
+      ],
+      models:{
+        "0":["我们非常理解贵方的预算考量，也希望能找到双赢的合作模式。","此外，我们的产品良品率高达99.9%，能大幅降低贵方的后期维护成本。","如果签订两年独家协议，我们可以提供8%的批量折扣，并免除初期服务费。","太好了，我今天下午就把修订后的合作意向书发给您。"]
+      },
+      quiz:[
+        ["'요점만 말씀드리자면'을 뜻하는 고급 비즈니스 중국어 표현은?",["长话短说，","废话少说，","随便说说，"],0],
+        ["'상호 호혜(윈윈)'를 뜻하는 중국어 비즈니스 핵심어는?",["互利共赢","单方面决定","恶性竞争"],0]
+      ]
+    }
+  }
 }
 };
-let lang="en",scenarioIndex=0,turn=0,quizIndex=0,quizScore=0,quizDone=false;
+
+let domain="travel", lang="en", level="beg", scenarioIndex=0, turn=0, quizIndex=0, quizScore=0, quizDone=false;
+let memoryState={};
+
+function loadState(){
+  try{
+    if(typeof window.localStorage!=="undefined" && window.localStorage){
+      return JSON.parse(window.localStorage.getItem("tlc_state")||"{}");
+    }
+  }catch(e){}
+  return memoryState;
+}
+function save(){
+  try{
+    if(typeof window.localStorage!=="undefined" && window.localStorage){
+      window.localStorage.setItem("tlc_state",JSON.stringify(state));
+    }
+  }catch(e){
+    memoryState=state;
+  }
+}
 let state=loadState();
-function loadState(){try{return JSON.parse(localStorage.getItem("tlc_state")||"{}")}catch(e){return {}}}
-function save(){try{localStorage.setItem("tlc_state",JSON.stringify(state))}catch(e){}}
-function data(){return DB[lang]}
-function show(id){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===id));document.querySelectorAll(".navbtn").forEach(x=>x.classList.toggle("active",x.dataset.view===id));if(id==="talk")resetChat();if(id==="quiz")renderQuiz()}
-document.querySelectorAll(".navbtn").forEach(b=>b.addEventListener("click",()=>show(b.dataset.view)));
-document.getElementById("language").addEventListener("change",e=>{lang=e.target.value;scenarioIndex=0;quizIndex=0;quizScore=0;quizDone=false;renderAll()});
+
+function data(){
+  return (DB[domain] && DB[domain][lang] && DB[domain][lang][level]) || DB.travel.en.beg;
+}
+function stateKey(idx){return domain+"_"+lang+"_"+level+"_"+idx;}
+function scoreKey(){return "score_"+domain+"_"+lang+"_"+level;}
+
+function show(id){
+  var views=document.querySelectorAll(".view");
+  for(var i=0;i<views.length;i++){
+    views[i].classList.toggle("active", views[i].id===id);
+  }
+  var btns=document.querySelectorAll(".navbtn");
+  for(var j=0;j<btns.length;j++){
+    btns[j].classList.toggle("active", btns[j].getAttribute("data-view")===id);
+  }
+  if(id==="talk") resetChat();
+}
+window.show=show;
+
+function onFilterChange(){
+  var dEl=document.getElementById("domain");
+  var lEl=document.getElementById("language");
+  var lvEl=document.getElementById("level");
+  if(dEl) domain=dEl.value;
+  if(lEl) lang=lEl.value;
+  if(lvEl) level=lvEl.value;
+  scenarioIndex=0; quizIndex=0; quizScore=0; quizDone=false;
+  renderAll();
+}
+window.onFilterChange=onFilterChange;
+
+function onScenarioChange(){
+  var sEl=document.getElementById("scenario");
+  if(sEl) scenarioIndex=parseInt(sEl.value,10)||0;
+  resetChat();
+}
+window.onScenarioChange=onScenarioChange;
+
 function renderAll(){
-document.documentElement.lang=lang==="en"?"en":"ja";document.getElementById("heroTitle").textContent=data().title;document.getElementById("heroSub").textContent=data().sub;
-let s=document.getElementById("scenario");s.innerHTML="";data().scenarios.forEach((x,i)=>{let o=document.createElement("option");o.value=i;o.textContent=x[0];s.append(o)});s.value=scenarioIndex;
-s.onchange=()=>{scenarioIndex=+s.value;resetChat()};
-renderWeeks();renderWords();renderQuiz();renderDaily();renderStats();resetChat();
+  try{
+    document.documentElement.lang=lang==="en"?"en":(lang==="ja"?"ja":"zh-CN");
+    var hdr=document.getElementById("topHeader");
+    if(hdr) hdr.classList.toggle("biz-mode", domain==="biz");
+    document.getElementById("brandTitle").textContent=domain==="biz"?"💼 Business Language Coach":"✈ Travel Language Coach";
+    document.getElementById("heroTitle").textContent=data().title;
+    document.getElementById("heroSub").textContent=data().sub;
+    document.getElementById("routineTitle").textContent="30분 "+DOMAIN_NAMES[domain]+" 회화 루틴";
+    document.getElementById("levelBadge").textContent=DOMAIN_NAMES[domain]+" · "+LANG_NAMES[lang]+" · "+LEVEL_NAMES[level];
+    document.getElementById("courseTitle").textContent="12주 "+DOMAIN_NAMES[domain]+" "+LANG_NAMES[lang]+" 커리큘럼 ("+LEVEL_NAMES[level]+")";
+    document.getElementById("phrasesTitle").textContent=DOMAIN_NAMES[domain]+" 필수 표현 ("+LANG_NAMES[lang]+" · "+LEVEL_NAMES[level]+")";
+
+    var s=document.getElementById("scenario");
+    if(s){
+      s.innerHTML="";
+      var scList=data().scenarios||[];
+      for(var i=0;i<scList.length;i++){
+        var o=document.createElement("option");
+        o.value=String(i);
+        o.textContent=scList[i][0];
+        s.appendChild(o);
+      }
+      if(scenarioIndex>=scList.length) scenarioIndex=0;
+      s.value=String(scenarioIndex);
+    }
+
+    renderWeeks();
+    renderWords();
+    renderQuiz();
+    renderDaily();
+    renderStats();
+    resetChat();
+  }catch(err){
+    var dailyEl=document.getElementById("daily");
+    if(dailyEl) dailyEl.innerHTML='<div class="notice">초기화 오류: '+String(err&&err.message?err.message:err)+'</div>';
+  }
 }
-function renderWeeks(){let el=document.getElementById("weeks");el.innerHTML="";data().weeks.forEach((w,i)=>{let key=lang+"_"+i,done=!!state[key];let d=document.createElement("div");d.className="lesson";d.innerHTML=`<div><b>${i+1}주차 · ${w[0]}</b><small>${w[1]}</small></div><button class="${done?'secondary':''}" data-week="${i}">${done?'완료 ✓':'완료 표시'}</button>`;el.append(d)});el.querySelectorAll("button").forEach(b=>b.onclick=()=>{state[lang+"_"+b.dataset.week]=!state[lang+"_"+b.dataset.week];save();renderWeeks();renderStats()})}
+
+function renderWeeks(){
+  var el=document.getElementById("weeks");
+  if(!el) return;
+  el.innerHTML="";
+  data().weeks.forEach(function(w,i){
+    var key=stateKey(i), done=!!state[key];
+    var d=document.createElement("div");
+    d.className="lesson";
+    d.innerHTML='<div><b>'+(i+1)+'주차 · '+w[0]+'</b><small>'+w[1]+'</small></div><button type="button" class="'+(done?'secondary':'')+'" data-week="'+i+'">'+(done?'완료 ✓':'완료 표시')+'</button>';
+    el.appendChild(d);
+  });
+  el.querySelectorAll("button").forEach(function(b){
+    b.onclick=function(){
+      var idx=b.getAttribute("data-week");
+      state[stateKey(idx)]=!state[stateKey(idx)];
+      save(); renderWeeks(); renderStats();
+    };
+  });
+}
+
+function stripPinyin(text){
+  var out="", depth=0;
+  for(var i=0;i<text.length;i++){
+    var ch=text.charAt(i);
+    if(ch==="("){depth++;continue;}
+    if(ch===")"&&depth>0){depth--;continue;}
+    if(depth===0) out+=ch;
+  }
+  return out.trim();
+}
+
 function speak(text){
- const synth=window.speechSynthesis;
- if(!synth||typeof window.SpeechSynthesisUtterance!=="function"){
-  alert("현재 브라우저가 음성 읽기 기능을 지원하지 않습니다. 삼성 인터넷 또는 Chrome을 최신 버전으로 업데이트해 주세요.");return;
- }
- const spoken=String(text||"").trim();
- if(!spoken){alert("재생할 문장이 없습니다.");return;}
- try{
-  // 모바일 브라우저에서는 사용자 클릭의 실행 흐름 안에서 speak()를 바로 호출해야
-  // 사용자 동작 권한이 유지되는 경우가 있어 지연 실행(setTimeout)을 사용하지 않습니다.
-  if(synth.speaking||synth.pending) synth.cancel();
-  const utterance=new SpeechSynthesisUtterance(spoken);
-  const targetLang=data().lang||(lang==="ja"?"ja-JP":"en-US");
-  utterance.lang=targetLang;
-  utterance.rate=0.88;
-  utterance.pitch=1;
-  utterance.volume=1;
-  // 음성 목록은 비어 있을 수 있으므로 일치하는 음성이 있을 때만 지정하고,
-  // 없으면 브라우저의 기본 음성 엔진이 utterance.lang을 기준으로 선택하게 둡니다.
-  let voices=[];
-  try{voices=synth.getVoices?synth.getVoices():[]}catch(e){console.warn("getVoices failed",e)}
-  const prefix=targetLang.toLowerCase().split("-")[0];
-  const voice=voices.find(v=>(v.lang||"").toLowerCase()===targetLang.toLowerCase())
-    ||voices.find(v=>(v.lang||"").toLowerCase().startsWith(prefix+"-"))
-    ||voices.find(v=>(v.lang||"").toLowerCase()===prefix);
-  if(voice)utterance.voice=voice;
-  utterance.onerror=function(event){
-   console.warn("Speech synthesis error:",event.error);
-   if(event.error!=="canceled"&&event.error!=="interrupted"){
-    alert("음성 재생에 실패했습니다("+(event.error||"알 수 없는 오류")+"). 휴대전화의 설정 > 일반 > 글자 읽어주기에서 TTS 엔진과 영어/일본어 음성을 확인해 주세요.");
-   }
-  };
-  utterance.onstart=function(){console.log("Speech started:",targetLang,voice?voice.name:"기본 음성")};
-  synth.resume();
-  synth.speak(utterance);
- }catch(err){console.error(err);alert("음성 재생 중 오류가 발생했습니다: "+(err.message||err));}
+  var synth=window.speechSynthesis;
+  if(!synth||typeof window.SpeechSynthesisUtterance!=="function"){
+    alert("현재 브라우저가 음성 읽기 기능을 지원하지 않습니다. 최신 Chrome 또는 삼성 인터넷을 사용해 주세요."); return;
+  }
+  var spoken=String(text||"").trim();
+  if(lang==="zh") spoken=stripPinyin(spoken);
+  if(!spoken){alert("재생할 문장이 없습니다."); return;}
+
+  try{
+    if(synth.speaking||synth.pending) synth.cancel();
+    var utterance=new SpeechSynthesisUtterance(spoken);
+    var targetLang=LANG_CODES[lang]||"en-US";
+    utterance.lang=targetLang;
+    utterance.rate=0.88;
+    utterance.pitch=1;
+    utterance.volume=1;
+
+    var voices=[];
+    try{voices=synth.getVoices?synth.getVoices():[];}catch(e){}
+    var prefix=targetLang.toLowerCase().split("-")[0];
+    var voice=voices.find(function(v){return (v.lang||"").toLowerCase()===targetLang.toLowerCase();})
+      ||voices.find(function(v){return (v.lang||"").toLowerCase().indexOf(prefix+"-")===0;})
+      ||voices.find(function(v){return (v.lang||"").toLowerCase()===prefix;});
+    if(voice) utterance.voice=voice;
+
+    utterance.onerror=function(event){
+      if(event.error!=="canceled"&&event.error!=="interrupted"){
+        alert("음성 재생에 실패했습니다("+(event.error||"알 수 없는 오류")+"). 기기의 설정 > 글자 읽어주기(TTS)에서 해당 언어 음성을 확인해 주세요.");
+      }
+    };
+    if(synth.resume) synth.resume();
+    synth.speak(utterance);
+  }catch(err){
+    alert("음성 재생 중 오류가 발생했습니다: "+(err.message||err));
+  }
 }
-function renderWords(){let el=document.getElementById("words");el.innerHTML="";data().phrases.forEach(p=>{let d=document.createElement("div");d.className="word";d.innerHTML=`<div><strong>${p[0]}</strong><small>${p[1]}</small></div><button class="secondary">🔊 듣기</button>`;d.querySelector("button").onclick=()=>speak(p[0]);el.append(d)})}
-function renderDaily(){let el=document.getElementById("daily");el.innerHTML="";data().phrases.slice(0,3).forEach(p=>{let d=document.createElement("div");d.className="word";d.innerHTML=`<div><strong>${p[0]}</strong><small>${p[1]}</small></div><button class="secondary">🔊</button>`;d.querySelector("button").onclick=()=>speak(p[0]);el.append(d)})}
-function resetChat(){turn=0;let el=document.getElementById("chat");el.innerHTML="";addMsg("coach",data().scenarios[scenarioIndex][1][0]);document.getElementById("coachFeedback").style.display="none";document.getElementById("coachFeedback").innerHTML="";document.getElementById("micHelp").style.display="none";document.getElementById("micStatus").textContent="음성 입력 기능 확인 중"}
+
+function renderWords(){
+  var el=document.getElementById("words");
+  if(!el) return;
+  el.innerHTML="";
+  data().phrases.forEach(function(p){
+    var d=document.createElement("div"); d.className="word";
+    d.innerHTML='<div><strong>'+escapeHTML(p[0])+'</strong><small>'+escapeHTML(p[1])+'</small></div><button type="button" class="secondary">🔊 듣기</button>';
+    d.querySelector("button").onclick=function(){speak(p[0]);};
+    el.appendChild(d);
+  });
+}
+
+function renderDaily(){
+  var el=document.getElementById("daily");
+  if(!el) return;
+  el.innerHTML="";
+  data().phrases.slice(0,3).forEach(function(p){
+    var d=document.createElement("div"); d.className="word";
+    d.innerHTML='<div><strong>'+escapeHTML(p[0])+'</strong><small>'+escapeHTML(p[1])+'</small></div><button type="button" class="secondary">🔊</button>';
+    d.querySelector("button").onclick=function(){speak(p[0]);};
+    el.appendChild(d);
+  });
+}
+
+function resetChat(){
+  turn=0;
+  var el=document.getElementById("chat");
+  if(!el) return;
+  el.innerHTML="";
+  var sc=data().scenarios[scenarioIndex]||data().scenarios[0];
+  if(sc && sc[1] && sc[1][0]) addMsg("coach",sc[1][0]);
+  var fb=document.getElementById("coachFeedback");
+  if(fb){fb.style.display="none"; fb.innerHTML="";}
+  var mh=document.getElementById("micHelp");
+  if(mh) mh.style.display="none";
+  var ms=document.getElementById("micStatus");
+  if(ms) ms.textContent="음성 입력 대기 중";
+}
+window.resetChat=resetChat;
+
 function addMsg(type,text){
-let d=document.createElement("div");d.className="msg "+type;
-let content=document.createElement("span");content.textContent=text;d.append(content);
-if(type==="coach"){
-let b=document.createElement("button");b.type="button";b.className="speak-btn";b.textContent="🔊";b.title=lang==="en"?"Listen to pronunciation":"発音を聞く";b.setAttribute("aria-label",b.title);b.onclick=()=>speak(text);d.append(b);
+  var d=document.createElement("div"); d.className="msg "+type;
+  var content=document.createElement("span"); content.textContent=text; d.appendChild(content);
+  if(type==="coach"){
+    var b=document.createElement("button"); b.type="button"; b.className="speak-btn"; b.textContent="🔊";
+    b.title="발음 듣기"; b.setAttribute("aria-label",b.title);
+    b.onclick=function(){speak(text);}; d.appendChild(b);
+  }
+  var chat=document.getElementById("chat");
+  if(chat){chat.appendChild(d); chat.scrollTop=99999;}
 }
-document.getElementById("chat").append(d);document.getElementById("chat").scrollTop=99999
+
+function escapeHTML(v){
+  var map={"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"};
+  return String(v).replace(/[&<>"']/g,function(c){return map[c];});
 }
-const MODEL_ANSWERS={
- en:{
-  "0":["I'm flying to Tokyo.","Of course. Here is my passport.","A window seat, please."],
-  "1":["Yes, I have a reservation under [your name].","My name is [your name].","Thank you. That sounds great."],
-  "2":["A table for two, please.","Yes, I'm ready to order.","Water, please.","Everything was delicious, thank you."],
-  "3":["Yes, I'm looking for a jacket.","I'm looking for a medium.","Yes, I'd like to try it on.","Thank you. I'll pay by card."]
- },
- ja:{
-  "0":["東京までお願いします。","はい、こちらがパスポートです。","窓側の席をお願いします。"],
-  "1":["はい、予約しています。","[名前]と申します。","ありがとうございます。"],
-  "2":["二人です。","はい、お願いします。","お水をお願いします。","とてもおいしかったです。ありがとうございます。"],
-  "3":["はい、ジャケットを探しています。","Mサイズを探しています。","はい、試着したいです。","カードでお願いします。"]
- }
-};
-function escapeHTML(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function replaceCaseInsensitive(str, target, replacement){
+  var idx=str.toLowerCase().indexOf(target.toLowerCase());
+  if(idx===-1) return null;
+  return str.slice(0,idx)+replacement+str.slice(idx+target.length);
+}
+
 function analyzeAnswer(answer,scenario,turnNo){
- const a=answer.trim(), lower=a.toLowerCase();let issues=[],natural="",tip="",model="";
- const ja=lang==='ja';
- if(!ja){
-  const rules=[
-   [/\bi am agree\b/i,"I agree.","agree는 동사이므로 am을 함께 쓰지 않아요.","I agree."],
-   [/\bi have (\d+) years old\b/i,"I am $1 years old.","나이를 말할 때는 have가 아니라 be동사를 사용해요.","I am 30 years old."],
-   [/\bwhere (?:is )?(?:the )?(?:station|toilet|bathroom)\b/i,"Where is the station?","장소의 위치를 물을 때는 Where is ...? 형태가 자연스러워요.","Where is the nearest station?"],
-   [/\bi stay (?:here )?for (\w+) nights?\b/i,"I'll be staying for $1 nights.","여행 중 숙박 기간을 말할 때는 I'll be staying for ...가 자연스러워요.","I'll be staying for two nights."],
-   [/\bi want (?:a )?water\b/i,"I'd like some water, please.","가게나 식당에서는 I want보다 I'd like ...가 더 공손해요.","I'd like some water, please."],
-   [/\b(he|she) go to\b/i,"$1 goes to ...","3인칭 단수 현재형에는 동사에 -s가 붙어요.","She goes to the hotel."]
-  ];
-  for(const [re,fix,why,example] of rules){if(re.test(a)){issues.push({fix:a.replace(re,fix),why});model=example;break}}
-  if(!issues.length){if(a.length<5){issues.push({fix:"Try answering with a complete short sentence.",why:"짧은 단어만 말하기보다 주어와 동사를 포함한 문장으로 답해 보세요."})}else if(!/[.!?]$/.test(a)){natural=a.replace(/[.!?]*$/,'.');tip="문장 끝에 마침표를 붙이면 더 깔끔해요."}}
-  const replacements=[["I want to","I'd like to"],["Give me","Could I have"],["I don't know where is","I don't know where"],["Can you","Could you"]];
-  if(!issues.length&&!natural){for(const [from,to] of replacements){let re=new RegExp(from.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i');if(re.test(a)){natural=a.replace(re,to);tip="의미는 통하지만, 이 표현이 조금 더 공손하고 자연스러워요.";break}}}
-  if(!model){const key=String(scenarioIndex);const arr=MODEL_ANSWERS.en[key]||["Yes, please.","Here you are, thank you.","That sounds good."];model=arr[Math.min(Math.max(turnNo-1,0),arr.length-1)]}
- }else{
-  const rules=[
-   [/私わ|僕わ|俺わ/,'私は','조사 は는 발음이 wa여도 표기는 は를 사용해요.','私は旅行で来ました。'],
-   [/ありがとうございましだ/,'ありがとうございました','과거형은 でした로 씁니다.','ありがとうございました。'],
-   [/これいくら/,'これはいくらですか。','정중하게 물을 때는 は와 ですか를 붙이면 자연스러워요.','これはいくらですか。'],
-   [/水ください/,'お水をください。','を를 넣으면 문장이 더 정확하고 자연스러워요.','お水をお願いします。'],
-   [/予約あります/,'予約があります。','あります 앞에 が를 넣는 형태가 기본이에요.','予約があります。']
-  ];
-  for(const [re,fix,why,example] of rules){if(re.test(a)){issues.push({fix:a.replace(re,fix),why});model=example;break}}
-  if(!issues.length&&a.length<3)issues.push({fix:"短い文で答えてみましょう。",why:"主語や目的語を加えると、もっと伝わりやすくなります。"});
-  if(!model){const arr=MODEL_ANSWERS.ja[String(scenarioIndex)]||["はい、お願いします。","ありがとうございます。","そうですね。"] ;model=arr[Math.min(Math.max(turnNo-1,0),arr.length-1)]}
-  if(!issues.length&&/[です|ます]$/.test(a))tip="丁寧な言い方ができています。この調子です！";
- }
- const words=a.split(/\s+/).filter(Boolean).length;
- const relevance=(a.length>=5?30:12)+(words>=4?5:0);
- const grammar=issues.length?18:30;
- const vocabulary=(words>=4||a.length>=12)?25:(a.length>=6?19:12);
- const naturalness=natural||issues.length?14:(tip?22:25);
- const total=Math.max(35,Math.min(100,Math.round((grammar+vocabulary+naturalness+relevance)/1.1)));
- return {issues,natural,tip,model,total,grammar:Math.min(100,Math.round(grammar/30*100)),vocabulary:Math.min(100,Math.round(vocabulary/25*100)),naturalness:Math.min(100,Math.round(naturalness/25*100))};
+  var a=answer.trim();
+  var low=a.toLowerCase();
+  var issues=[], natural="", tip="", model="";
+
+  if(lang==="en"){
+    if(low.indexOf("i am agree")!==-1){
+      issues.push({fix:replaceCaseInsensitive(a,"i am agree","I agree"),why:"agree는 동사이므로 am을 함께 쓰지 않아요."});
+      model="I agree.";
+    } else if(low.indexOf("i want send")!==-1 || low.indexOf("i want you to send")!==-1){
+      issues.push({fix:"Could you please send ...",why:"비즈니스에서는 I want보다 Could you please ...가 훨씬 정중합니다."});
+      model="Could you please send me the file?";
+    } else if(low.indexOf("thanks for your fast reply")!==-1){
+      issues.push({fix:replaceCaseInsensitive(a,"thanks for your fast reply","Thank you for your prompt reply"),why:"비즈니스 이메일·대화에서는 fast보다 prompt가 격식 있는 표현이에요."});
+      model="Thank you for your prompt reply.";
+    }
+
+    if(!issues.length){
+      if(a.length<5){
+        issues.push({fix:"Try answering with a complete short sentence.",why:"짧은 단어만 말하기보다 주어와 동사를 포함한 문장으로 답해 보세요."});
+      } else {
+        var lastCh=a.charAt(a.length-1);
+        if(lastCh!=="." && lastCh!=="!" && lastCh!=="?"){
+          natural=a+".";
+          tip="문장 끝에 마침표를 붙이면 더 깔끔해요.";
+        }
+      }
+    }
+    var replacements=[["I want to","I'd like to"],["Give me","Could I have"],["Can you","Could you"]];
+    if(!issues.length&&!natural){
+      for(var i=0;i<replacements.length;i++){
+        var replaced=replaceCaseInsensitive(a,replacements[i][0],replacements[i][1]);
+        if(replaced!==null){
+          natural=replaced;
+          tip="의미는 통하지만, 이 표현이 조금 더 공손하고 자연스러워요.";
+          break;
+        }
+      }
+    }
+  } else if(lang==="ja"){
+    if(a.indexOf("私わ")!==-1 || a.indexOf("僕わ")!==-1 || a.indexOf("俺わ")!==-1){
+      issues.push({fix:a.replace("私わ","私は").replace("僕わ","僕は").replace("俺わ","俺は"),why:"조사 は는 발음이 wa여도 표기는 は를 사용해요."});
+      model="私はマーケティング部のキムと申します。";
+    } else if(a.indexOf("わかりました")!==-1){
+      issues.push({fix:a.replace("わかりました","承知いたしました"),why:"비즈니스 상대나 윗사람에게는 わかりました 대신 承知いたしました(알겠습니다)를 사용합니다."});
+      model="承知いたしました。";
+    } else if(a.indexOf("すみません、遅れました")!==-1){
+      issues.push({fix:a.replace("すみません、遅れました","大変申し訳ございません、遅くなりました"),why:"비즈니스에서는 すみません보다 申し訳ございません이 격식 있습니다."});
+      model="大変申し訳ございません。";
+    }
+    if(!issues.length&&a.length<3){
+      issues.push({fix:"短い文で答えてみましょう。",why:"주어나 목적어를 더해 완전한 문장으로 답해 보세요."});
+    }
+    if(!issues.length&&(a.indexOf("いたします")!==-1||a.indexOf("ございます")!==-1||a.indexOf("でしょうか")!==-1)){
+      tip="격식 있는 비즈니스 경어가 아주 자연스럽게 쓰였습니다!";
+    }
+  } else if(lang==="zh"){
+    if(a.indexOf("我要水")!==-1){
+      issues.push({fix:a.replace("我要水","请给我一杯水"),why:"단순히 我要(나 ~원해)보다 请给我(저에게 ~주세요)를 쓰면 훨씬 공손해요."});
+      model="请给我一杯水。";
+    } else if(a.indexOf("你给我发")!==-1){
+      issues.push({fix:a.replace("你给我发","麻烦您发给我"),why:"비즈니스 요청 시에는 麻烦您(번거로우시겠지만)을 붙이면 훨씬 정중합니다."});
+      model="麻烦您把资料发给我。";
+    } else if(a.indexOf("谢谢你很多")!==-1){
+      issues.push({fix:a.replace("谢谢你很多","非常感谢"),why:"정도부사 非常을 동사 感谢 앞에 위치시켜 표현해요."});
+      model="非常感谢您的帮助。";
+    }
+    if(!issues.length&&a.length<2){
+      issues.push({fix:"请试着用完整的句子回答。",why:"단답형보다는 주어와 서술어를 갖춘 중국어 문장으로 답해 보세요."});
+    }
+    if(!issues.length&&(a.indexOf("请")!==-1||a.indexOf("麻烦")!==-1||a.indexOf("您好")!==-1||a.indexOf("贵")!==-1)){
+      tip="请(청컨대), 您(존칭), 麻烦(수고스럽지만) 같은 비즈니스 공손 표현을 잘 활용하셨습니다!";
+    }
+  }
+
+  if(!model){
+    var arr=(data().models && data().models[String(scenarioIndex)]) || data().phrases.map(function(p){return p[0];});
+    model=arr[Math.min(Math.max(turnNo-1,0),arr.length-1)];
+  }
+
+  var units=lang==="en"?a.split(" ").filter(Boolean).length:a.length;
+  var minUnit=lang==="en"?4:5;
+  var relevance=(a.length>=2?30:12)+(units>=minUnit?5:0);
+  var grammar=issues.length?18:30;
+  var vocabulary=(units>=minUnit)?25:(units>=3?19:12);
+  var naturalness=(natural||issues.length)?14:(tip?22:25);
+  var total=Math.max(35,Math.min(100,Math.round((grammar+vocabulary+naturalness+relevance)/1.1)));
+
+  return {
+    issues:issues, natural:natural, tip:tip, model:model, total:total,
+    grammar:Math.min(100,Math.round(grammar/30*100)),
+    vocabulary:Math.min(100,Math.round(vocabulary/25*100)),
+    naturalness:Math.min(100,Math.round(naturalness/25*100))
+  };
 }
+
 function renderFeedback(result){
- const el=document.getElementById('coachFeedback');if(!el)return;el.style.display='block';
- let issueHTML=result.issues.map(x=>`<div class="feedback-item"><strong>🛠️ 교정 표현</strong>${escapeHTML(x.fix)}<br><span class="small">${escapeHTML(x.why)}</span></div>`).join('');
- let naturalHTML=result.natural?`<div class="feedback-item"><strong>✨ 더 자연스러운 표현</strong>${escapeHTML(result.natural)}<br><span class="small">${escapeHTML(result.tip||'실제 회화에서 더 부드럽게 들리는 표현이에요.')}</span></div>`:(result.tip?`<div class="feedback-item"><strong>💡 코치 팁</strong>${escapeHTML(result.tip)}</div>`:'');
- el.innerHTML=`<div class="row between"><h3 style="margin:0">🧑‍🏫 답변 코칭</h3><b>종합 ${result.total}점</b></div><div class="feedback-grid"><div class="feedback-score"><b>${result.grammar}</b><span class="small">문법</span></div><div class="feedback-score"><b>${result.vocabulary}</b><span class="small">어휘·문장</span></div><div class="feedback-score"><b>${result.naturalness}</b><span class="small">자연스러움</span></div></div>${issueHTML}${naturalHTML}<div class="feedback-item"><strong>📘 모범 답안</strong><span id="modelAnswerText">${escapeHTML(result.model)}</span> <button type="button" id="modelAnswerSpeak" class="secondary" style="padding:5px 8px;margin-left:5px">🔊 듣기</button></div><div class="small" style="margin-top:8px">평가는 내장된 규칙과 문장 길이·표현 패턴을 이용한 학습용 참고 점수입니다. 원어민 평가나 정밀한 AI 분석은 아닙니다.</div>`;
- const playButton=el.querySelector('#modelAnswerSpeak');
- if(playButton)playButton.addEventListener('click',()=>speak(result.model));
+  var el=document.getElementById("coachFeedback"); if(!el) return; el.style.display="block";
+  var issueHTML=result.issues.map(function(x){
+    return '<div class="feedback-item"><strong>🛠️ 교정 표현</strong>'+escapeHTML(x.fix)+'<br><span class="small">'+escapeHTML(x.why)+'</span></div>';
+  }).join("");
+  var naturalHTML=result.natural
+    ?'<div class="feedback-item"><strong>✨ 더 자연스러운 표현</strong>'+escapeHTML(result.natural)+'<br><span class="small">'+escapeHTML(result.tip||"실제 회화에서 더 부드럽게 들리는 표현이에요.")+'</span></div>'
+    :(result.tip?'<div class="feedback-item"><strong>💡 코치 팁</strong>'+escapeHTML(result.tip)+'</div>':"");
+  el.innerHTML='<div class="row between"><h3 style="margin:0">🧑‍🏫 답변 코칭 ('+DOMAIN_NAMES[domain]+' · '+LEVEL_NAMES[level]+')</h3><b>종합 '+result.total+'점</b></div>'
+    +'<div class="feedback-grid"><div class="feedback-score"><b>'+result.grammar+'</b><span class="small">문법</span></div><div class="feedback-score"><b>'+result.vocabulary+'</b><span class="small">어휘·문장</span></div><div class="feedback-score"><b>'+result.naturalness+'</b><span class="small">자연스러움</span></div></div>'
+    +issueHTML+naturalHTML
+    +'<div class="feedback-item"><strong>📘 모범 답안</strong><span id="modelAnswerText">'+escapeHTML(result.model)+'</span> <button type="button" id="modelAnswerSpeak" class="secondary" style="padding:5px 8px;margin-left:5px">🔊 듣기</button></div>'
+    +'<div class="small" style="margin-top:8px">평가는 내장된 규칙과 문장 길이·표현 패턴을 이용한 학습용 참고 점수입니다.</div>';
+  var playButton=el.querySelector("#modelAnswerSpeak");
+  if(playButton) playButton.addEventListener("click",function(){speak(result.model);});
 }
+
 function sendAnswer(){
- let inp=document.getElementById('answer'),v=inp.value.trim();if(!v)return;
- addMsg('user',v);inp.value='';
- const lines=data().scenarios[scenarioIndex][1];turn++;
- const result=analyzeAnswer(v,data().scenarios[scenarioIndex][0],turn);renderFeedback(result);
- if(turn<lines.length){addMsg('coach',lines[turn]);}
- else addMsg('coach',lang==='en'?'Great job! Your role-play is complete. Try another round and use the corrected expression.':'よくできました！ロールプレイは終了です。修正した表現を使って、もう一度練習しましょう。');
+  var inp=document.getElementById("answer"), v=inp.value.trim(); if(!v) return;
+  addMsg("user",v); inp.value="";
+  var lines=data().scenarios[scenarioIndex][1]; turn++;
+  var result=analyzeAnswer(v,data().scenarios[scenarioIndex][0],turn);
+  renderFeedback(result);
+  if(turn<lines.length){
+    addMsg("coach",lines[turn]);
+  } else {
+    var endMsg=lang==="en"?"Great job! Your role-play is complete. Try another round and use the corrected expression."
+      :(lang==="ja"?"お疲れ様でした！ロールプレイは終了です。修正した表現を使って、もう一度練習しましょう。"
+      :"辛苦了！角色扮演练习已完成。试着用刚才学到的地道表达再练习一次吧！");
+    addMsg("coach",endMsg);
+  }
 }
 document.getElementById("sendBtn").addEventListener("click",sendAnswer);
-document.getElementById("answer").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendAnswer()}});
-/* Microphone strategy:
-   - Never assume file:// or content:// can request mic access.
-   - Prefer browser SpeechRecognition only in a secure context.
-   - If unsupported or insecure, hand off to the OS keyboard's voice typing.
-   - Do not repeatedly request permissions or leave a broken listening state. */
-let recognition=null,listening=false;
-function setMicStatus(t){document.getElementById("micStatus").textContent=t}
-function stopMic(){try{recognition&&recognition.stop()}catch(e){}listening=false;document.getElementById("micBtn").classList.remove("listening")}
-function keyboardVoiceFallback(reason){stopMic();document.getElementById("micHelp").style.display="block";setMicStatus(reason+" · 키보드 마이크를 사용하세요.");let a=document.getElementById("answer");a.focus();try{a.click()}catch(e){}}
+document.getElementById("answer").addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendAnswer();}});
+
+var recognition=null, listening=false;
+function setMicStatus(t){var el=document.getElementById("micStatus"); if(el) el.textContent=t;}
+function stopMic(){try{if(recognition) recognition.stop();}catch(e){}listening=false;var b=document.getElementById("micBtn"); if(b) b.classList.remove("listening");}
+function keyboardVoiceFallback(reason){stopMic();var mh=document.getElementById("micHelp"); if(mh) mh.style.display="block";setMicStatus(reason+" · 키보드 마이크를 사용하세요.");var a=document.getElementById("answer");if(a){a.focus();try{a.click();}catch(e){}}}
 function startMic(){
-const secure=window.isSecureContext===true;
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(!secure){keyboardVoiceFallback("현재 파일 실행 방식에서는 브라우저 마이크 권한이 제한됩니다");return}
-if(!SR){keyboardVoiceFallback("이 브라우저는 내장 음성인식을 지원하지 않습니다");return}
-try{
-recognition=new SR();recognition.lang=data().lang;recognition.interimResults=true;recognition.continuous=false;recognition.maxAlternatives=1;
-recognition.onstart=()=>{listening=true;document.getElementById("micBtn").classList.add("listening");setMicStatus("듣고 있습니다… 말씀해 주세요.")};
-recognition.onresult=e=>{let text="";for(let i=e.resultIndex;i<e.results.length;i++)text+=e.results[i][0].transcript;document.getElementById("answer").value=text};
-recognition.onerror=e=>{let msg=e.error==="not-allowed"?"마이크 권한이 거부됨":e.error==="audio-capture"?"마이크 장치를 찾을 수 없음":e.error==="network"?"음성인식 네트워크 오류":"음성인식 오류";keyboardVoiceFallback(msg)};
-recognition.onend=()=>{stopMic();setMicStatus("음성 입력 종료 · 내용을 확인하고 답변 보내기를 누르세요.")};
-recognition.start();
-}catch(e){keyboardVoiceFallback("마이크를 시작할 수 없습니다")}
+  var secure=window.isSecureContext===true;
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!secure){keyboardVoiceFallback("현재 파일 실행 방식에서는 브라우저 마이크 권한이 제한됩니다");return;}
+  if(!SR){keyboardVoiceFallback("이 브라우저는 내장 음성인식을 지원하지 않습니다");return;}
+  try{
+    recognition=new SR(); recognition.lang=LANG_CODES[lang]; recognition.interimResults=true; recognition.continuous=false; recognition.maxAlternatives=1;
+    recognition.onstart=function(){listening=true;document.getElementById("micBtn").classList.add("listening");setMicStatus("듣고 있습니다… 말씀해 주세요.");};
+    recognition.onresult=function(e){var text="";for(var i=e.resultIndex;i<e.results.length;i++)text+=e.results[i][0].transcript;document.getElementById("answer").value=text;};
+    recognition.onerror=function(e){var msg=e.error==="not-allowed"?"마이크 권한이 거부됨":e.error==="audio-capture"?"마이크 장치를 찾을 수 없음":e.error==="network"?"음성인식 네트워크 오류":"음성인식 오류";keyboardVoiceFallback(msg);};
+    recognition.onend=function(){stopMic();setMicStatus("음성 입력 종료 · 내용을 확인하고 답변 보내기를 누르세요.");};
+    recognition.start();
+  }catch(e){keyboardVoiceFallback("마이크를 시작할 수 없습니다");}
 }
-document.getElementById("micBtn").onclick=()=>{if(listening){stopMic();return}startMic()};
-function renderQuiz(){let el=document.getElementById("quizArea");if(!el)return;let q=data().quiz;if(quizDone){el.innerHTML=`<h3>테스트 완료</h3><p>정답 ${quizScore} / ${q.length}개</p><button onclick="quizIndex=0;quizScore=0;quizDone=false;renderQuiz()">다시 풀기</button>`;return}let x=q[quizIndex];el.innerHTML=`<p class="small">문제 ${quizIndex+1} / ${q.length}</p><h3>${x[0]}</h3>`;x[1].forEach((v,i)=>{let b=document.createElement("button");b.className="option";b.textContent=(i+1)+". "+v;b.onclick=()=>{el.querySelectorAll("button").forEach(z=>z.disabled=true);if(i===x[2]){quizScore++;b.classList.add("correct")}else{b.classList.add("wrong");el.querySelectorAll("button")[x[2]].classList.add("correct")}let n=document.createElement("p");n.className="small";n.textContent=i===x[2]?"정답입니다!":"아쉽지만 정답을 확인해 보세요.";el.append(n);let next=document.createElement("button");next.textContent=quizIndex===q.length-1?"결과 보기":"다음 문제";next.onclick=()=>{quizIndex++;if(quizIndex>=q.length){quizDone=true;state["score_"+lang]=Math.round(quizScore/q.length*100);save()}renderQuiz();renderStats()};el.append(next)};el.append(b)})}
-function renderStats(){let dates=state.dates||[];let today=new Date().toISOString().slice(0,10);if(!dates.includes(today)){dates.push(today);state.dates=dates;save()}document.getElementById("days").textContent=dates.length;let done=0;data().weeks.forEach((_,i)=>{if(state[lang+"_"+i])done++});document.getElementById("done").textContent=done;document.getElementById("pct").textContent=Math.round(done/12*100)+"%";document.getElementById("bar").style.width=(done/12*100)+"%";document.getElementById("score").textContent=state["score_"+lang]===undefined?"-":state["score_"+lang]+"점";let sorted=[...dates].sort().reverse();let streak=0,d=new Date();for(let i=0;i<dates.length+1;i++){let key=d.toISOString().slice(0,10);if(dates.includes(key)){streak++;d.setDate(d.getDate()-1)}else break}document.getElementById("streak").textContent=streak;document.getElementById("recordArea").innerHTML=`<p>학습한 날짜: <b>${dates.length}일</b></p><p>현재 언어(${lang==="en"?"영어":"일본어"}) 완료 레슨: <b>${done}/12주</b></p><p>최근 테스트 점수: <b>${state["score_"+lang]===undefined?"기록 없음":state["score_"+lang]+"점"}</b></p>`}
-function exportData(){let blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="travel-language-progress.json";a.click();URL.revokeObjectURL(url)}
-function clearData(){if(confirm("이 브라우저에 저장된 학습 기록을 모두 삭제할까요?")){state={};save();renderStats();renderWeeks()}}
-renderAll();
+document.getElementById("micBtn").onclick=function(){if(listening){stopMic();return;}startMic();};
+
+function renderQuiz(){
+  var el=document.getElementById("quizArea"); if(!el) return;
+  var q=data().quiz;
+  if(quizDone){
+    el.innerHTML='<h3>테스트 완료 ('+DOMAIN_NAMES[domain]+' · '+LANG_NAMES[lang]+' · '+LEVEL_NAMES[level]+')</h3><p>정답 '+quizScore+' / '+q.length+'개</p><button type="button" onclick="quizIndex=0;quizScore=0;quizDone=false;renderQuiz()">다시 풀기</button>';
+    return;
+  }
+  var x=q[quizIndex];
+  el.innerHTML='<p class="small">문제 '+(quizIndex+1)+' / '+q.length+' · '+DOMAIN_NAMES[domain]+' · '+LANG_NAMES[lang]+' ('+LEVEL_NAMES[level]+')</p><h3>'+escapeHTML(x[0])+'</h3>';
+  var order=x[1].map(function(_,i){return i;});
+  for(var k=order.length-1;k>0;k--){
+    var r=Math.floor(Math.random()*(k+1)), t=order[k]; order[k]=order[r]; order[r]=t;
+  }
+  var answerBtn=null;
+  order.forEach(function(i,pos){
+    var v=x[1][i];
+    var b=document.createElement("button"); b.type="button"; b.className="option"; b.textContent=(pos+1)+". "+v;
+    if(i===x[2]) answerBtn=b;
+    b.onclick=function(){
+      el.querySelectorAll("button").forEach(function(z){z.disabled=true;});
+      if(i===x[2]){quizScore++;b.classList.add("correct");}
+      else{b.classList.add("wrong");answerBtn.classList.add("correct");}
+      var n=document.createElement("p"); n.className="small"; n.textContent=i===x[2]?"정답입니다!":"아쉽지만 정답을 확인해 보세요.";
+      el.appendChild(n);
+      var next=document.createElement("button"); next.type="button"; next.textContent=quizIndex===q.length-1?"결과 보기":"다음 문제";
+      next.onclick=function(){
+        quizIndex++;
+        if(quizIndex>=q.length){quizDone=true;state[scoreKey()]=Math.round(quizScore/q.length*100);save();}
+        renderQuiz(); renderStats();
+      };
+      el.appendChild(next);
+    };
+    el.appendChild(b);
+  });
+}
+window.renderQuiz=renderQuiz;
+
+function localDate(d){
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+
+function renderStats(){
+  var dates=state.dates||[];
+  var today=localDate(new Date());
+  if(dates.indexOf(today)===-1){dates.push(today);state.dates=dates;save();}
+  document.getElementById("days").textContent=dates.length;
+
+  var done=0;
+  data().weeks.forEach(function(_,i){if(state[stateKey(i)])done++;});
+  document.getElementById("done").textContent=done;
+  document.getElementById("pct").textContent=Math.round(done/12*100)+"%";
+  document.getElementById("bar").style.width=(done/12*100)+"%";
+
+  var curScore=state[scoreKey()];
+  document.getElementById("score").textContent=curScore===undefined?"-":curScore+"점";
+
+  var streak=0, d=new Date();
+  for(var i=0;i<dates.length+1;i++){
+    var key=localDate(d);
+    if(dates.indexOf(key)!==-1){streak++;d.setDate(d.getDate()-1);}else break;
+  }
+  document.getElementById("streak").textContent=streak;
+
+  document.getElementById("recordArea").innerHTML=
+    '<p>총 학습한 날짜: <b>'+dates.length+'일</b></p>'+
+    '<p>선택 과정(<b>'+DOMAIN_NAMES[domain]+' · '+LANG_NAMES[lang]+' · '+LEVEL_NAMES[level]+'</b>) 완료 레슨: <b>'+done+'/12주</b></p>'+
+    '<p>선택 과정 최근 테스트 점수: <b>'+(curScore===undefined?"기록 없음":curScore+"점")+'</b></p>';
+}
+
+function exportData(){
+  var blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),
+      url=URL.createObjectURL(blob), a=document.createElement("a");
+  a.href=url; a.download="language-coach-progress.json"; a.click(); URL.revokeObjectURL(url);
+}
+window.exportData=exportData;
+
+function clearData(){
+  if(confirm("이 브라우저에 저장된 학습 기록을 모두 삭제할까요?")){
+    state={}; save(); renderStats(); renderWeeks();
+  }
+}
+window.clearData=clearData;
+
+if(document.readyState==="loading"){
+  document.addEventListener("DOMContentLoaded",renderAll);
+} else {
+  renderAll();
+}
 </script>
-</body></html>
+</body>
+</html>
